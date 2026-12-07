@@ -37,6 +37,11 @@ type Empresa = {
   slug: string
   nombre: string
   razonSocial: string
+  representanteNombre: string
+  representanteDni: string
+  representanteCargo: string
+  domicilioEspecial: string
+  jurisdiccion: string
   tagline: string
   cuit: string
   condicionIva: string
@@ -423,6 +428,29 @@ export default function EmpresaPage() {
             <Campo label="WhatsApp" value={e.whatsapp} onChange={(v) => set('whatsapp', v)}
                    placeholder="5492611234567"
                    ayuda="Formato internacional, sin + ni espacios. Vacío oculta el botón del sitio." />
+          </div>
+        </Seccion>
+
+        <Seccion
+          titulo="Datos para el contrato de obra"
+          desc="Quién firma por la empresa y dónde se litiga. Sale impreso en la comparecencia del contrato y en el pie de firmas; sin esto, el contrato se emite con esos lugares en blanco."
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Campo label="Quién firma" value={e.representanteNombre}
+                   onChange={(v) => set('representanteNombre', v)} placeholder="Nombre y apellido" />
+            <Campo label="DNI" value={e.representanteDni} onChange={(v) => set('representanteDni', v)}
+                   placeholder="26.936.652" />
+            <Campo label="En carácter de" value={e.representanteCargo}
+                   onChange={(v) => set('representanteCargo', v)} placeholder="socio gerente" />
+            <Campo label="Jurisdicción" value={e.jurisdiccion} onChange={(v) => set('jurisdiccion', v)}
+                   placeholder="Mendoza"
+                   ayuda="Provincia a cuyos tribunales ordinarios se someten las partes." />
+            <div className="md:col-span-2">
+              <Campo label="Domicilio especial" value={e.domicilioEspecial}
+                     onChange={(v) => set('domicilioEspecial', v)}
+                     placeholder="Calle 12, Parque Industrial, Las Heras, Mendoza"
+                     ayuda="El que se constituye en el contrato. Vacío usa el domicilio comercial." />
+            </div>
           </div>
         </Seccion>
 

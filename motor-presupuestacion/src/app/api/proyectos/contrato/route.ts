@@ -10,7 +10,7 @@ import { AuthError } from '@/lib/errors'
 import { getTenantPorId } from '@/lib/tenant'
 import { brandDesdeTenant } from '@/lib/branding'
 import { emisorDesdeTenant } from '@/lib/pdf-emisor'
-import { generarContratoPDF } from '@/lib/pdf-cierre'
+import { generarContratoObraPDF } from '@/lib/pdf-contrato-obra'
 import {
   emitirContrato, firmarContrato, getContrato, normalizarCondiciones,
 } from '@/lib/cierre'
@@ -155,7 +155,7 @@ export const GET = withErrorHandling(async (req: Request) => {
 
   const tenant = await getTenantPorId(proyecto.tenantId)
   const emisor = emisorDesdeTenant(tenant, brandDesdeTenant(tenant))
-  const buffer = await generarContratoPDF(contrato, proyecto, emisor)
+  const buffer = await generarContratoObraPDF(contrato, proyecto, emisor)
 
   return new NextResponse(new Uint8Array(buffer), {
     headers: {

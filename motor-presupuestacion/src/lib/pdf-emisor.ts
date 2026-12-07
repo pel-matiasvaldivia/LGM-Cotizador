@@ -27,6 +27,18 @@ export interface EmisorPDF {
   colorAcento: string
   /** Logo listo para incrustar; react-pdf sólo admite PNG y JPG. */
   logo: string | null
+  /** Lo que el contrato de obra necesita y el presupuesto no. */
+  legal: {
+    representanteNombre: string
+    representanteDni: string
+    representanteCargo: string
+    /** Domicilio especial que se constituye; si está vacío, el comercial. */
+    domicilioEspecial: string
+    /** Provincia a cuyos tribunales se someten las partes. */
+    jurisdiccion: string
+    localidad: string
+    provincia: string
+  }
 }
 
 const MIME_PDF: Record<string, string> = {
@@ -81,5 +93,14 @@ export function emisorDesdeTenant(tenant: Tenant | null, brand: Brand): EmisorPD
     colorMarca: brand.theme.ink,
     colorAcento: brand.theme.primary,
     logo: logoDelTenant(tenant) ?? logoDeArchivo(brand.logo),
+    legal: {
+      representanteNombre: tenant?.representanteNombre ?? '',
+      representanteDni: tenant?.representanteDni ?? '',
+      representanteCargo: tenant?.representanteCargo ?? '',
+      domicilioEspecial: tenant?.domicilioEspecial ?? '',
+      jurisdiccion: tenant?.jurisdiccion ?? brand.contacto.provincia ?? '',
+      localidad: brand.contacto.localidad ?? '',
+      provincia: brand.contacto.provincia ?? '',
+    },
   }
 }

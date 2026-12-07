@@ -6,7 +6,8 @@ import {
   type EmailAdjunto, type EmailResultado,
 } from '@/lib/email'
 import { construirR04 } from '@/lib/pdf-r04'
-import { generarContratoPDF, generarOrdenProduccionPDF } from '@/lib/pdf-cierre'
+import { generarOrdenProduccionPDF } from '@/lib/pdf-cierre'
+import { generarContratoObraPDF } from '@/lib/pdf-contrato-obra'
 import { emisorDesdeTenant } from '@/lib/pdf-emisor'
 import { brandDesdeTenant, type Brand } from '@/lib/branding'
 import { getTenantPorId } from '@/lib/tenant'
@@ -205,7 +206,7 @@ export async function notificarContratoEmitido(p: Proyecto, contrato: Contrato):
   let adjuntos: EmailAdjunto[] | undefined
   try {
     const tenant = await getTenantPorId(p.tenantId)
-    const buffer = await generarContratoPDF(contrato, p, emisorDesdeTenant(tenant, brand))
+    const buffer = await generarContratoObraPDF(contrato, p, emisorDesdeTenant(tenant, brand))
     adjuntos = [{ filename: `${contrato.numero}.pdf`, content: buffer }]
   } catch (err) {
     console.error('[notificaciones] no se pudo adjuntar el contrato', err)

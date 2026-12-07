@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import {
-  FileSignature, Factory, Loader2, Download, Check, Clock, Upload, AlertCircle, PenLine,
+  FileSignature, Factory, Loader2, Download, Check, Clock, Upload, AlertCircle, PenLine, Trash2,
 } from 'lucide-react'
 
 // Cierre de la venta, del lado del comercial. Es lo que pasa después de la
@@ -44,6 +44,25 @@ export type OrdenRow = {
   notas_taller: string
   created_at: string
 }
+
+// El precio no se paga de una: va en tramos atados a hitos de obra, y así lo
+// escribe la cláusula TERCERA del contrato. Estos son los del modelo.
+type Tramo = { pct: string; hito: string; forma: string }
+
+const TRAMOS_POR_DEFECTO: Tramo[] = [
+  { pct: '30', hito: 'A la firma del presente contrato', forma: 'Efectivo' },
+  {
+    pct: '30',
+    hito: 'Al finalizar el montaje de la estructura principal (columnas principales y pontoneras, vigas principales, correas de techo y cierre lateral, tensores de cubierta y laterales)',
+    forma: 'Efectivo',
+  },
+  {
+    pct: '30',
+    hito: 'A la finalización total de la obra (cierre lateral, cubierta de techo, portones, piso industrial, muro perimetral, desagües, plegados y terminaciones)',
+    forma: 'Efectivo',
+  },
+  { pct: '10', hito: 'En concepto de saldo', forma: '12 cuotas iguales y consecutivas' },
+]
 
 const input =
   'block w-full rounded-lg border border-gray-200 bg-white p-2.5 text-sm text-brand-ink focus:ring-2 focus:ring-brand focus:border-transparent outline-none'
@@ -119,6 +138,8 @@ export default function CierreVenta({
     observaciones: contratoInicial?.observaciones || '',
   })
 
+  const [tramos, setTramos] = useState<Tramo[]>(TRAMOS_POR_DEFECTO)
+
   const [subiendo, setSubiendo] = useState(false)
   const archivoRef = useRef<HTMLInputElement>(null)
 
@@ -138,8 +159,11 @@ export default function CierreVenta({
           proyectoId,
           plazoEntregaDias: Number(cond.plazoEntregaDias) || 0,
           fechaInicio: cond.fechaInicio,
-          anticipoPct: Number(cond.anticipoPct) || 0,
+          anticipoPct: Number(tramos[0]?.pct) || Number(cond.anticipoPct) || 0,
           formaPago: cond.formaPago,
+          tramos: tramos
+            .filter((t) => Number(t.pct) > 0)
+            .map((t) => ({ pct: Number(t.pct), hito: t.hito, forma: t.forma })),
           lugarEntrega: cond.lugarEntrega,
           garantiaMeses: Number(cond.garantiaMeses) || 0,
           observaciones: cond.observaciones,
@@ -257,19 +281,12 @@ export default function CierreVenta({
                        onChange={(e) => setCond({ ...cond, fechaInicio: e.target.value })} />
               </div>
               <div>
-                <label className={label}>Anticipo (%)</label>
-                <input type="number" min="0" max="100" className={input} value={cond.anticipoPct}
-                       onChange={(e) => setCond({ ...cond, anticipoPct: e.target.value })} />
-              </div>
-              <div>
                 <label className={label}>Garantía (meses)</label>
                 <input type="number" min="0" className={input} value={cond.garantiaMeses}
                        onChange={(e) => setCond({ ...cond, garantiaMeses: e.target.value })} />
               </div>
               <div className="md:col-span-2">
-                <label className={label}>Forma de pago</label>
-                <input type="text" className={input} value={cond.formaPago}
-                       onChange={(e) => setCond({ ...cond, formaPago: e.target.value })} />
+                <Tramos tramos={tramos} onCambio={setTramos} />
               </div>
               <div className="md:col-span-2">
                 <label className={label}>Lugar de entrega</label>
@@ -461,6 +478,76 @@ export default function CierreVenta({
           </div>
         )}
       </Paso>
+    </div>
+  )
+}
+
+/**
+ * Editor de los tramos de pago.
+ *
+ * Tienen que sumar 100: un esquema que suma 95 deja un 5 % sin acordar, y eso
+ * se discute antes de firmar, no después. El backend lo rechaza igual; acá se
+ * ve mientras se carga.
+ */
+function Tramos({ tramos, onCambio }: { tramos: Tramo[]; onCambio: (t: Tramo[]) => void }) {
+  const suma = tramos.reduce((a, t) => a + (Number(t.pct) || 0), 0)
+  const completo = Math.abs(suma - 100) < 0.01
+
+  const cambiar = (i: number, campo: keyof Tramo, valor: string) => {
+    onCambio(tramos.map((t, j) => (i === j ? { ...t, [campo]: valor } : t)))
+  }
+
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <label className={label}>Forma de pago</label>
+        <span className={`text-xs font-semibold ${completo ? 'text-emerald-600' : 'text-red-600'}`}>
+          suma {suma.toFixed(0)}%
+        </span>
+      </div>
+      <p className="text-xs text-slate-500 mb-2">
+        Cada tramo con el hito de obra contra el que se cobra. Es lo que va en la cláusula tercera
+        del contrato, con el importe calculado sobre el total.
+      </p>
+
+      <div className="space-y-2">
+        {tramos.map((t, i) => (
+          <div key={i} className="grid grid-cols-[72px_1fr_auto] gap-2 items-start">
+            <input
+              type="number" min="0" max="100" className={input} value={t.pct}
+              onChange={(e) => cambiar(i, 'pct', e.target.value)} aria-label={`Porcentaje del tramo ${i + 1}`}
+            />
+            <div className="space-y-1">
+              <textarea
+                rows={t.hito.length > 70 ? 2 : 1} className={`${input} resize-y`} value={t.hito}
+                placeholder="Contra qué se paga" aria-label={`Hito del tramo ${i + 1}`}
+                onChange={(e) => cambiar(i, 'hito', e.target.value)}
+              />
+              <input
+                type="text" className={`${input} text-xs`} value={t.forma} placeholder="Forma (efectivo, cuotas…)"
+                aria-label={`Forma de pago del tramo ${i + 1}`}
+                onChange={(e) => cambiar(i, 'forma', e.target.value)}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => onCambio(tramos.filter((_, j) => j !== i))}
+              className="text-slate-400 hover:text-red-600 p-2"
+              aria-label={`Quitar el tramo ${i + 1}`}
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onCambio([...tramos, { pct: '', hito: '', forma: '' }])}
+        className="mt-2 text-sm font-semibold text-brand hover:opacity-80"
+      >
+        + Agregar tramo
+      </button>
     </div>
   )
 }

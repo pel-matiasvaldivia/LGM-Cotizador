@@ -17,7 +17,7 @@ import { and, asc, eq } from 'drizzle-orm'
 import { db } from '@/db'
 import {
   contratos, datosTecnicos, ordenesProduccion, presupuestoBaseItems, proyectos,
-  type Contrato, type OrdenProduccion, type Proyecto,
+  type Contrato, type OrdenProduccion, type Proyecto, type TramoPago,
 } from '@/db/schema'
 import { calcularResumen } from '@/lib/calculator'
 import { getParametros } from '@/lib/parametros'
@@ -34,6 +34,56 @@ export interface CondicionesContrato {
   lugarEntrega: string
   garantiaMeses: number
   observaciones: string
+  /** El precio repartido en tramos, cada uno contra un hito de obra. */
+  tramos: TramoPago[]
+  plazoPermisosDias: number
+  lugarFirma: string
+}
+
+/**
+ * Esquema de pago por defecto, el que usa el contrato modelo: anticipo a la
+ * firma, un tramo al terminar el montaje de la estructura, otro a la
+ * finalización total, y el saldo financiado.
+ */
+export const TRAMOS_SUGERIDOS: TramoPago[] = [
+  { pct: 30, hito: 'A la firma del presente contrato', forma: 'Efectivo' },
+  {
+    pct: 30,
+    hito: 'Al finalizar el montaje de la estructura principal (columnas principales y pontoneras, vigas principales, correas de techo y cierre lateral, tensores de cubierta y laterales)',
+    forma: 'Efectivo',
+  },
+  {
+    pct: 30,
+    hito: 'A la finalización total de la obra (cierre lateral, cubierta de techo, portones, piso industrial, muro perimetral, desagües, plegados y terminaciones)',
+    forma: 'Efectivo',
+  },
+  { pct: 10, hito: 'En concepto de saldo', forma: '12 cuotas iguales y consecutivas' },
+]
+
+/**
+ * Normaliza los tramos y verifica que sumen el total. Un esquema que suma 95 %
+ * deja un 5 % sin acordar, y eso se discute antes de firmar, no después.
+ */
+export function normalizarTramos(valor: unknown): TramoPago[] {
+  if (!Array.isArray(valor)) return []
+  const tramos = valor
+    .map((t) => ({
+      pct: Number((t as Record<string, unknown>)?.pct),
+      hito: texto((t as Record<string, unknown>)?.hito),
+      forma: texto((t as Record<string, unknown>)?.forma),
+    }))
+    .filter((t) => Number.isFinite(t.pct) && t.pct > 0)
+
+  if (tramos.length === 0) return []
+  if (tramos.some((t) => !t.hito)) {
+    throw new AuthError('Cada tramo de pago necesita decir contra qué se paga', 400)
+  }
+
+  const suma = tramos.reduce((a, t) => a + t.pct, 0)
+  if (Math.abs(suma - 100) > 0.01) {
+    throw new AuthError(`Los tramos de pago suman ${suma.toFixed(2)}%: tienen que sumar 100%`, 400)
+  }
+  return tramos
 }
 
 const LARGO_MAX = 500
@@ -60,6 +110,7 @@ export function normalizarCondiciones(body: Record<string, unknown>): Condicione
     throw new AuthError('El anticipo debe estar entre 0 y 100%', 400)
   }
 
+  const tramos = normalizarTramos(body.tramos)
   const plazo = entero(body.plazoEntregaDias, 0, 3650)
   if (plazo <= 0) {
     throw new AuthError('El plazo de entrega es obligatorio: es lo que se compromete en el contrato', 400)
@@ -70,6 +121,9 @@ export function normalizarCondiciones(body: Record<string, unknown>): Condicione
     fechaInicio: fecha,
     anticipoPct: anticipo,
     formaPago: texto(body.formaPago),
+    tramos,
+    plazoPermisosDias: entero(body.plazoPermisosDias, 0, 3650),
+    lugarFirma: texto(body.lugarFirma),
     lugarEntrega: texto(body.lugarEntrega),
     garantiaMeses: entero(body.garantiaMeses, 0, 240),
     observaciones: texto(body.observaciones),
@@ -194,6 +248,9 @@ export async function emitirContrato(
     fechaInicio: condiciones.fechaInicio,
     anticipoPct: condiciones.anticipoPct,
     formaPago: condiciones.formaPago,
+    tramos: condiciones.tramos,
+    plazoPermisosDias: condiciones.plazoPermisosDias,
+    lugarFirma: condiciones.lugarFirma,
     lugarEntrega: condiciones.lugarEntrega,
     garantiaMeses: condiciones.garantiaMeses,
     observaciones: condiciones.observaciones,
