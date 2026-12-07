@@ -18,6 +18,9 @@ const TEXTOS = [
   'cuit', 'condicionIva', 'ingresosBrutos', 'inicioActividades',
   'domicilio', 'localidad', 'provincia', 'codigoPostal',
   'telefono', 'email', 'web', 'whatsapp',
+  // Lo que el contrato de obra necesita y el presupuesto no.
+  'representanteNombre', 'representanteDni', 'representanteCargo',
+  'domicilioEspecial', 'jurisdiccion',
   'colorPrimario', 'colorInk', 'colorSurface',
 ] as const
 
@@ -41,6 +44,11 @@ export const GET = withErrorHandling(async () => {
       slug: t.slug,
       nombre: t.nombre,
       razonSocial: t.razonSocial,
+      representanteNombre: t.representanteNombre,
+      representanteDni: t.representanteDni,
+      representanteCargo: t.representanteCargo,
+      domicilioEspecial: t.domicilioEspecial,
+      jurisdiccion: t.jurisdiccion,
       tagline: t.tagline,
       cuit: t.cuit,
       condicionIva: t.condicionIva,

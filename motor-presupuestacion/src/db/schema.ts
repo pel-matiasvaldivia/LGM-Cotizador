@@ -8,6 +8,13 @@ import { relations, sql } from 'drizzle-orm'
 export const SECTORES = ['oficina_tecnica', 'abastecimiento', 'taller', 'logistica'] as const
 export type Sector = (typeof SECTORES)[number]
 
+/** Un tramo del precio: qué porcentaje se paga, contra qué hito y de qué forma. */
+export interface TramoPago {
+  pct: number
+  hito: string
+  forma: string
+}
+
 // ─── Tenants (multi-empresa por dominio) ───────────────────────
 // Cada empresa que contrata el servicio es un tenant: se resuelve por el Host
 // del request (ver src/lib/tenant.ts) y de acá sale su identidad visible y sus
@@ -34,6 +41,14 @@ export const tenants = pgTable('tenants', {
   localidad: text('localidad').notNull().default(''),
   provincia: text('provincia').notNull().default(''),
   codigoPostal: text('codigo_postal').notNull().default(''),
+
+  // Quién firma por la empresa en el contrato de obra, y dónde se litiga.
+  // Es dato de la empresa y no del contrato: cada tenant tiene el suyo.
+  representanteNombre: text('representante_nombre').notNull().default(''),
+  representanteDni: text('representante_dni').notNull().default(''),
+  representanteCargo: text('representante_cargo').notNull().default(''),
+  domicilioEspecial: text('domicilio_especial').notNull().default(''),
+  jurisdiccion: text('jurisdiccion').notNull().default(''),
 
   // Contacto
   telefono: text('telefono').notNull().default(''),
@@ -279,6 +294,11 @@ export const contratos = pgTable('contratos', {
   fechaInicio: text('fecha_inicio').notNull().default(''),
   anticipoPct: doublePrecision('anticipo_pct').notNull().default(0),
   formaPago: text('forma_pago').notNull().default(''),
+  // El precio en tramos atados a hitos de obra. El porcentaje manda: el
+  // importe de cada tramo se calcula contra el total al emitir.
+  tramos: jsonb('tramos').$type<TramoPago[]>().notNull().default(sql`'[]'::jsonb`),
+  plazoPermisosDias: integer('plazo_permisos_dias').notNull().default(90),
+  lugarFirma: text('lugar_firma').notNull().default(''),
   lugarEntrega: text('lugar_entrega').notNull().default(''),
   garantiaMeses: integer('garantia_meses').notNull().default(0),
   observaciones: text('observaciones').notNull().default(''),

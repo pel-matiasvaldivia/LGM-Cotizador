@@ -4,14 +4,14 @@ import type { EmisorPDF } from '@/lib/pdf-emisor'
 import type { Contrato, OrdenProduccion, Proyecto } from '@/db/schema'
 import type { SnapshotPresupuesto } from '@/lib/cierre'
 
-// Los dos documentos del cierre de la venta: el contrato que firma el cliente y
-// la orden de producción que recibe oficina técnica.
+// La orden de producción que recibe oficina técnica, y los bloques que
+// comparten los documentos del cierre (encabezado, estilos, fechas).
 //
-// Los dos salen del snapshot congelado en el contrato, nunca de un recálculo:
+// La orden sale del snapshot congelado en el contrato, nunca de un recálculo:
 // un documento emitido tiene que decir siempre lo mismo.
 //
-// Y los dos los firma una empresa concreta (multi-tenant): su marca y sus datos
-// fiscales llegan por `emisor`.
+// Y la firma una empresa concreta (multi-tenant): su marca y sus datos fiscales
+// llegan por `emisor`.
 
 export function estilos(emisor: EmisorPDF) {
   return StyleSheet.create({
@@ -84,162 +84,8 @@ export function Dato({ k, v }: { k: string; v: string }) {
   )
 }
 
-/* ─── Contrato ────────────────────────────────────────────────── */
-
-export async function generarContratoPDF(
-  contrato: Contrato,
-  proyecto: Proyecto,
-  emisor: EmisorPDF,
-): Promise<Buffer> {
-  const s = estilos(emisor)
-  const snap = (contrato.snapshot ?? {}) as unknown as SnapshotPresupuesto
-  const dt = (snap.datosTecnicos ?? {}) as Record<string, unknown>
-  const comitente = proyecto.razonSocial || proyecto.cliente
-
-  // El detalle va por rubro: el cliente firma el alcance, no el despiece.
-  const porRubro = new Map<string, number>()
-  for (const item of snap.items ?? []) {
-    porRubro.set(item.rubro, (porRubro.get(item.rubro) || 0) + Number(item.precioVentaUsd || 0))
-  }
-
-  const saldoPct = Math.max(0, 100 - Number(contrato.anticipoPct || 0))
-
-  const doc = (
-    <Document>
-      <Page size="A4" style={s.page} wrap>
-        <Encabezado
-          emisor={emisor}
-          titulo="CONTRATO DE OBRA"
-          numero={contrato.numero}
-          subtitulo="CONTRATO — PROVISIÓN Y MONTAJE DE ESTRUCTURA METÁLICA"
-        />
-
-        <Text style={s.clausula}>
-          Entre <Text style={{ fontWeight: 'bold' }}>{emisor.razonSocial}</Text>
-          {emisor.cuit ? `, CUIT ${emisor.cuit}` : ''}
-          {emisor.domicilio ? `, con domicilio en ${emisor.domicilio}` : ''}, en adelante
-          «LA CONTRATISTA», y <Text style={{ fontWeight: 'bold' }}>{comitente}</Text>
-          {proyecto.dni ? `, DNI/CUIT ${proyecto.dni}` : ''}, en adelante «EL COMITENTE», se
-          acuerda celebrar el presente contrato de obra, que se regirá por las cláusulas
-          siguientes y por el presupuesto {proyecto.codigo} que EL COMITENTE aprobó y que
-          forma parte integrante de este contrato.
-        </Text>
-
-        <Text style={s.h2}>PRIMERA — OBJETO Y ALCANCE</Text>
-        <Dato k="Obra" v={proyecto.codigo} />
-        <Dato k="Ubicación" v={proyecto.ubicacion || 'A designar por EL COMITENTE'} />
-        <Dato k="Tipología" v={String(dt.tipologia || '—').replace(/_/g, ' ')} />
-        <Dato k="Dimensiones" v={`${dt.ancho || '—'} m × ${dt.largo || '—'} m × ${dt.alturaLibre || '—'} m de altura libre`} />
-        <Dato k="Superficie cubierta" v={`${Number(dt.superficie || 0).toLocaleString('es-AR')} m²`} />
-        <Dato k="Cubierta" v={String(dt.tipoCubierta || '—').replace(/_/g, ' ')} />
-        <Text style={{ marginTop: 6 }}>
-          El alcance comprende los rubros detallados en la cláusula SEGUNDA. Todo trabajo,
-          material o servicio no enumerado allí queda expresamente excluido.
-        </Text>
-
-        <Text style={s.h2}>SEGUNDA — RUBROS COMPRENDIDOS</Text>
-        <View style={[s.fila, { backgroundColor: '#E0E7F0' }]}>
-          <Text style={[s.celda, { flex: 4, fontWeight: 'bold' }]}>Rubro</Text>
-          <Text style={[s.celda, { flex: 1.5, fontWeight: 'bold', textAlign: 'right' }]}>Importe</Text>
-        </View>
-        {[...porRubro.entries()].map(([rubro, monto], i) => (
-          <View key={rubro} style={[s.fila, { backgroundColor: i % 2 === 0 ? 'white' : '#F8FAFB' }]}>
-            <Text style={[s.celda, { flex: 4 }]}>{rubro}</Text>
-            <Text style={[s.celda, { flex: 1.5, textAlign: 'right' }]}>{usd(monto)}</Text>
-          </View>
-        ))}
-
-        <Text style={s.h2}>TERCERA — PRECIO</Text>
-        <Dato k="Subtotal sin IVA" v={usd(contrato.montoSinIvaUsd)} />
-        <Dato k="IVA" v={usd(contrato.ivaUsd)} />
-        <Dato k="TOTAL" v={usd(contrato.montoTotalUsd)} />
-        <Text style={{ marginTop: 6 }}>
-          Los importes se expresan en dólares estadounidenses. Su conversión a pesos se
-          practicará al tipo de cambio Dólar Oficial BNA vendedor del día anterior a cada pago
-          {contrato.tipoCambio ? ` (referencia a la fecha de este contrato: $${Number(contrato.tipoCambio).toLocaleString('es-AR')})` : ''}.
-        </Text>
-
-        <Text style={s.h2}>CUARTA — FORMA DE PAGO</Text>
-        <Dato k="Anticipo" v={`${Number(contrato.anticipoPct || 0).toLocaleString('es-AR')}% — ${usd(Number(contrato.montoTotalUsd || 0) * Number(contrato.anticipoPct || 0) / 100)}`} />
-        <Dato k="Saldo" v={`${saldoPct.toLocaleString('es-AR')}% — ${usd(Number(contrato.montoTotalUsd || 0) * saldoPct / 100)}`} />
-        {contrato.formaPago ? <Dato k="Condiciones" v={contrato.formaPago} /> : null}
-        <Text style={{ marginTop: 6 }}>
-          El anticipo es condición para el inicio de los trabajos: los plazos de la cláusula
-          QUINTA corren desde su acreditación.
-        </Text>
-
-        <Text style={s.h2}>QUINTA — PLAZO DE ENTREGA</Text>
-        <Dato k="Plazo comprometido" v={`${contrato.plazoEntregaDias} días corridos`} />
-        <Dato k="Inicio previsto" v={fecha(contrato.fechaInicio)} />
-        <Dato k="Lugar de entrega" v={contrato.lugarEntrega || proyecto.ubicacion || 'A designar'} />
-        <Text style={{ marginTop: 6 }}>
-          El plazo se suspende por causas no imputables a LA CONTRATISTA: demoras del
-          COMITENTE en pagos, aprobaciones o accesos a la obra, y casos fortuitos o de fuerza
-          mayor. LA CONTRATISTA notificará por escrito toda suspensión y su causa.
-        </Text>
-
-        {contrato.garantiaMeses > 0 ? (
-          <>
-            <Text style={s.h2}>SEXTA — GARANTÍA</Text>
-            <Text>
-              LA CONTRATISTA garantiza la estructura provista por {contrato.garantiaMeses} meses
-              contados desde la entrega, contra defectos de fabricación y montaje. La garantía no
-              cubre daños por uso indebido, modificaciones de terceros ni falta de mantenimiento.
-            </Text>
-          </>
-        ) : null}
-
-        <Text style={s.h2}>{contrato.garantiaMeses > 0 ? 'SÉPTIMA' : 'SEXTA'} — OBLIGACIONES DEL COMITENTE</Text>
-        <Text>
-          EL COMITENTE proveerá el acceso al predio, el terreno nivelado y libre, y las
-          conexiones de agua y energía necesarias para los trabajos. Son a su cargo los
-          permisos municipales, los estudios de suelo y toda tramitación ante organismos.
-        </Text>
-
-        {contrato.observaciones ? (
-          <>
-            <Text style={s.h2}>CONDICIONES PARTICULARES</Text>
-            <Text>{contrato.observaciones}</Text>
-          </>
-        ) : null}
-
-        <Text style={s.h2}>CONFORMIDAD</Text>
-        {contrato.firmadoAt ? (
-          <View style={{ padding: 10, backgroundColor: '#F0FDF4', borderWidth: 1, borderColor: '#86EFAC' }}>
-            <Text style={{ fontWeight: 'bold', color: '#15803D' }}>
-              Contrato firmado {contrato.firmaMetodo === 'digital' ? 'digitalmente' : ''}
-            </Text>
-            <Text style={{ marginTop: 3 }}>Firmado por: {contrato.firmadoPor}</Text>
-            {contrato.firmadoEmail ? <Text>Email: {contrato.firmadoEmail}</Text> : null}
-            <Text>Fecha y hora: {new Date(contrato.firmadoAt).toLocaleString('es-AR')}</Text>
-            {contrato.firmaReferencia ? (
-              <Text style={{ fontSize: 7, color: '#666', marginTop: 3 }}>Referencia: {contrato.firmaReferencia}</Text>
-            ) : null}
-          </View>
-        ) : (
-          <View style={{ flexDirection: 'row', marginTop: 30, gap: 40 }}>
-            <View style={{ flex: 1, borderTopWidth: 1, borderTopColor: '#999', paddingTop: 4 }}>
-              <Text style={{ fontSize: 8 }}>LA CONTRATISTA</Text>
-              <Text style={{ fontSize: 7, color: '#666' }}>{emisor.razonSocial}</Text>
-            </View>
-            <View style={{ flex: 1, borderTopWidth: 1, borderTopColor: '#999', paddingTop: 4 }}>
-              <Text style={{ fontSize: 8 }}>EL COMITENTE</Text>
-              <Text style={{ fontSize: 7, color: '#666' }}>{comitente}</Text>
-            </View>
-          </View>
-        )}
-
-        <Text
-          style={{ position: 'absolute', bottom: 24, left: 40, right: 40, fontSize: 7, color: '#999', textAlign: 'center' }}
-          render={({ pageNumber, totalPages }) => `${contrato.numero} · ${emisor.razonSocial} · Página ${pageNumber} de ${totalPages}`}
-          fixed
-        />
-      </Page>
-    </Document>
-  )
-
-  return await renderToBuffer(doc)
-}
+// El contrato de obra se arma en pdf-contrato-obra.tsx, con el modelo que
+// usa la empresa. Acá queda la orden de producción y lo que comparten.
 
 /* ─── Orden de producción ─────────────────────────────────────── */
 

@@ -712,9 +712,34 @@ function construir(marca) {
     h2('8.1 · Cerrar la venta y emitir el contrato'),
     parrafo([
       'El comercial presiona ', ['Cerrar la venta', true],
-      ' y carga lo acordado: plazo de entrega, fecha de inicio, anticipo, forma de pago, lugar de ' +
-      'entrega, garantía y condiciones particulares. Con eso se emite el contrato de obra, que ' +
-      'recoge el alcance y los importes del presupuesto aprobado.',
+      ' y carga lo acordado: plazo de entrega, fecha de inicio, garantía, lugar de entrega, ' +
+      'condiciones particulares y la ', ['forma de pago en tramos', true], '.',
+    ]),
+    parrafo([
+      'Cada tramo lleva su porcentaje y el ', ['hito de obra contra el que se cobra', true],
+      ' —a la firma, al terminar el montaje de la estructura principal, a la finalización total, el ' +
+      'saldo en cuotas—. Vienen propuestos los del modelo y se corrigen obra por obra. Tienen que ' +
+      'sumar 100%: un esquema que suma 95 deja un 5% sin acordar, y eso se discute antes de firmar.',
+    ]),
+    parrafo([
+      'Con eso se emite el ', ['contrato de obra', true],
+      ', con el formato que usa la empresa: comparecencia de las partes, cláusula preliminar y las ' +
+      'cláusulas de objeto, precio, obligaciones, garantías, permisos, rescisión y jurisdicción. El ' +
+      'importe de cada tramo se calcula sobre el total y se escribe en números y en letras. El ' +
+      'presupuesto aprobado va como ANEXO I.',
+    ]),
+    nota(
+      'Lo que el sistema no sabe queda en puntos suspensivos',
+      'Los datos registrales del inmueble de garantía, la matrícula, el número de catastro: eso lo ' +
+      'completa quien redacta, igual que en el modelo en papel. Un contrato con datos inventados es ' +
+      'peor que uno con espacios en blanco.',
+      marca,
+    ),
+    p(''),
+    parrafo([
+      'Quién firma por la empresa —nombre, DNI y en qué carácter— y la jurisdicción salen de ',
+      ['Configuración → Empresa', true],
+      '. Si están vacíos, el contrato se emite igual pero con esos lugares en blanco.',
     ]),
     nota(
       'El contrato congela el presupuesto',
