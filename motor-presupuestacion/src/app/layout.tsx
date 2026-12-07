@@ -1,14 +1,27 @@
 import type { Metadata } from "next";
-import { Noto_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import BrandStyle from "@/components/branding/BrandStyle";
 import { getBrandActual } from "@/lib/tenant";
 
-const notoSans = Noto_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+// Noto Sans variable, servida desde el repo (ver fonts/README.md).
+//
+// Era `next/font/google`, que descarga la tipografía DURANTE EL BUILD. Eso
+// hacía que armar la imagen de Docker dependiera de que fonts.gstatic.com
+// contestara desde el runner, y cuando no contestaba el build fallaba con un
+// error de módulo no encontrado que no menciona la red por ningún lado.
+//
+// El archivo es variable: cubre de 100 a 900 en un solo .woff2, así que pesa
+// menos que los seis pesos estáticos que se bajaban antes.
+const notoSans = localFont({
+  src: "./fonts/NotoSans-Variable-latin.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-noto-sans",
   display: "swap",
+  // Mantiene el ajuste de métricas contra la fuente de sistema, que es lo que
+  // evita el salto de maquetado mientras carga.
+  adjustFontFallback: "Arial",
 });
 
 // Título y descripción los define la empresa dueña del dominio. Resolverla lee
