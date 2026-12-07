@@ -390,6 +390,69 @@ export async function cargarDespiecePropuesto(
   return lineas.length
 }
 
+/**
+ * El despiece que salió del cálculo estructural.
+ *
+ * A diferencia del escalado de otra obra, acá cada renglón tiene un perfil
+ * elegido por un cálculo y un largo de pieza: no es una cantidad estimada,
+ * es una lista de piezas. Por eso se guarda el largo y el peso unitario, que
+ * es lo que abastecimiento necesita para pasar de piezas a barras compradas.
+ *
+ * SÓLO ENTRA UN CÁLCULO VERIFICADO. Un borrador es una propuesta del motor, y
+ * cargar una propuesta sin revisar como lista de materiales de una orden de
+ * producción es mandar a cortar acero contra un número que nadie firmó.
+ */
+export interface LineaCalculada {
+  subconjunto: string
+  codigo: string
+  descripcion: string
+  unidad: string
+  cantidad: number
+  largoMm: number
+  pesoUnitarioKg: number
+}
+
+export async function cargarDespieceCalculado(
+  orden: OrdenProduccion,
+  calculoId: string,
+  lineas: LineaCalculada[],
+  usuario: Usuario,
+  detalle: string,
+): Promise<number> {
+  requireSector(usuario, 'oficina_tecnica')
+  if (lineas.length === 0) throw new AuthError('El cálculo no produjo renglones', 400)
+
+  const recibidos = await db.query.recepcionesMaterial.findFirst({
+    where: eq(recepcionesMaterial.ordenId, orden.id),
+  })
+  if (recibidos) {
+    throw new AuthError('Ya hay materiales ingresados: no se puede reemplazar el despiece', 409)
+  }
+
+  await db.delete(materialesOrden).where(eq(materialesOrden.ordenId, orden.id))
+  await db.insert(materialesOrden).values(
+    lineas.map((l, i) => ({
+      tenantId: orden.tenantId,
+      ordenId: orden.id,
+      proyectoId: orden.proyectoId,
+      subconjunto: l.subconjunto.slice(0, 200),
+      codigo: l.codigo.slice(0, 60),
+      descripcion: l.descripcion.slice(0, 400),
+      unidad: l.unidad.slice(0, 20),
+      cantidadRequerida: l.cantidad,
+      origen: 'calculo' as const,
+      calculoId,
+      largoMm: l.largoMm,
+      pesoUnitarioKg: l.pesoUnitarioKg,
+      orden: i,
+    })),
+  )
+
+  await anotar(orden, usuario, 'oficina_tecnica', 'Despiece desde el cálculo estructural', detalle)
+  await sincronizarEtapa(orden, { notificar: true })
+  return lineas.length
+}
+
 /** "CASABENE_PORTA TENSORES › PORTA TENSOR TIPO T" → el subconjunto de arriba. */
 export function raizSubconjunto(subconjunto: string): string {
   return subconjunto.split('›')[0].trim()

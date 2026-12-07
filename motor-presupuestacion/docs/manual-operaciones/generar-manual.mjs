@@ -811,13 +811,106 @@ function construir(marca) {
     ),
     p(''),
 
-    h2('9.1 · Despiece de materiales (oficina técnica)'),
+    h2('9.1 · Cálculo estructural (oficina técnica)'),
     parrafo([
-      'La plataforma ', ['propone el despiece sola', true],
-      '. Ya sabe la geometría de la obra desde que el cliente cotizó —luz, largo, altura libre, ' +
-      'superficie y tipología—, así que busca entre las obras ya hechas la más parecida y escala ' +
-      'su despiece. Muestra de qué obra lo sacó, en qué se diferencian y con qué factor escaló ' +
-      'cada renglón, para que se pueda revisar antes de aceptarlo.',
+      'El despiece no se estima: ', ['se calcula', true],
+      '. La plataforma ya sabe la geometría de la obra desde que el cliente cotizó —luz, largo, ' +
+      'altura, tipología y tipo de cubierta—, le agrega las cargas del sitio donde se va a ' +
+      'construir, resuelve el pórtico y elige los perfiles. De esos perfiles sale la lista de ' +
+      'materiales, con el largo de cada pieza.',
+    ]),
+    parrafo([
+      'Lo primero que hay que revisar no son los perfiles sino ', ['los datos de los que salen', true],
+      ', en ', ['Sitio de la obra y decisiones de proyecto', true],
+      ': la velocidad del viento, la categoría de exposición del terreno, la nieve, la pendiente ' +
+      'de la cubierta, la separación entre pórticos y si las bases van empotradas o articuladas. ' +
+      'Si alguno de esos está mal, el resto no importa.',
+    ]),
+    nota(
+      'La velocidad del viento se lee del mapa, no de la provincia',
+      'La plataforma trae un valor por provincia para no arrancar de cero, pero el reglamento da ' +
+      'un mapa de isotacas y dentro de una misma provincia la velocidad cambia: en Mendoza, mucho ' +
+      'entre el llano y la cordillera. El valor de la obra se lee del mapa en la ubicación real. ' +
+      'Y si la ubicación del proyecto no permite reconocer la provincia, el sistema adopta la ' +
+      'velocidad más alta de la tabla y lo avisa, para que el error sea visible y no silencioso.',
+      marca,
+    ),
+    p(''),
+    parrafo([
+      ['Calcular sin guardar', true],
+      ' corre el cálculo y muestra el resultado sin dejar nada asentado. Es para tantear: probar ' +
+      'otra separación de pórticos, ver qué pasa empotrando las bases, comparar. Recién cuando el ' +
+      'esquema cierra se guarda, y ahí queda una versión numerada.',
+    ]),
+    parrafo([
+      'El resultado se lee por la ', ['relación demanda sobre capacidad', true],
+      ' de cada elemento: 0,89 quiere decir que la barra usa el 89% de lo que resiste, y por ' +
+      'encima de 1 no verifica. Abriendo cada elemento se ve de qué verificación salió ese número ' +
+      '—compresión, flexión, corte, interacción, flecha—, con el artículo del reglamento, la ' +
+      'demanda, la capacidad y el desarrollo del cálculo.',
+    ]),
+    parrafo([
+      'En ', ['Lo que el motor supuso', true],
+      ' está todo lo que el cálculo dio por sentado y que hay que confirmar: las separaciones ' +
+      'reales de correas, la longitud de pandeo adoptada, los aceros, el factor con el que se ' +
+      'mayoró el viento, y que las correas se tomaron como simplemente apoyadas sin aprovechar el ' +
+      'solape.',
+    ]),
+
+    h2('9.2 · La comprobación técnica'),
+    parrafo([
+      'Un cálculo recién corrido queda en ', ['borrador', true],
+      ': es una propuesta del motor. Para que el proyecto avance, un ingeniero tiene que ' +
+      'verificarlo, y al verificarlo quedan asentados su nombre y su matrícula.',
+    ]),
+    nota(
+      'Por qué la firma y no un botón de "aceptar"',
+      'La pregunta que alguien va a hacer dentro de dos años no es qué perfil se puso: es quién ' +
+      'dijo que ese perfil servía. Un cálculo aceptado por nadie no está verificado. Por eso el ' +
+      'nombre y la matrícula son obligatorios, y por eso un cálculo con algún elemento por encima ' +
+      'de 1 no se puede firmar: habría que dejar asentado que alguien revisó una estructura que el ' +
+      'propio cálculo declara insuficiente.',
+      marca,
+    ),
+    p(''),
+    parrafo([
+      'Si el criterio de la casa es otro, en ', ['Imponer un perfil', true],
+      ' se pone el que corresponde con su motivo —unificar con otra obra del mismo cliente, stock ' +
+      'del proveedor, un detalle que el modelo no ve—. El perfil impuesto ',
+      ['se verifica igual', true],
+      ': si no da, se ve en la relación. El motivo es obligatorio, porque es lo que explica en la ' +
+      'próxima obra por qué el criterio de la casa se aparta del que calcula el motor.',
+    ]),
+    parrafo([
+      ['Memoria de cálculo (PDF)', true],
+      ' baja el documento completo: la obra, el sitio y las acciones adoptadas, las combinaciones ' +
+      'verificadas, cada elemento con todas sus verificaciones, los supuestos, los perfiles ' +
+      'impuestos y el bloque de firma. Una versión sin verificar también se puede imprimir y sale ' +
+      'marcada como borrador: el ingeniero necesita leerla en papel antes de firmarla.',
+    ]),
+    nota(
+      'Lo que la memoria no verifica, también está escrito',
+      'Las uniones, las placas de base, las fundaciones, la sección efectiva de los perfiles ' +
+      'conformados y las acciones sísmicas quedan expresamente fuera del alcance, y la memoria lo ' +
+      'dice. Un documento que no lo aclarara induciría a error a quien lo lea.',
+      marca,
+    ),
+    p(''),
+    parrafo([
+      'Con el cálculo verificado aparece ', ['Generar el despiece de la orden', true],
+      ': los materiales salen de los perfiles que ese cálculo eligió, con la cantidad de piezas y ' +
+      'el largo de cada una. El largo no es un detalle: abastecimiento no compra piezas, compra ' +
+      'barras de doce metros, y sin el largo no se puede saber cuántas hacen falta ni cuánto ' +
+      'recorte queda. Un cálculo en borrador no genera despiece.',
+    ]),
+
+    h2('9.3 · Las otras dos vías para el despiece'),
+    parrafo([
+      'El cálculo es el camino principal, pero quedan dos alternativas para los casos que no ' +
+      'cubre. La primera es ', ['escalar una obra de referencia', true],
+      ': busca entre las obras ya hechas la más parecida y escala su despiece, mostrando de cuál ' +
+      'lo sacó, en qué se diferencian y con qué factor escaló cada renglón. Sirve para contrastar ' +
+      'contra lo que la empresa viene haciendo.',
     ]),
     parrafo([
       'Cada renglón escala sobre ', ['su propia base', true],
@@ -868,7 +961,7 @@ function construir(marca) {
       'compras hechas detrás.',
     ]),
 
-    h2('9.2 · Verificación de stock (abastecimiento)'),
+    h2('9.4 · Verificación de stock (abastecimiento)'),
     parrafo([
       'Abastecimiento carga, renglón por renglón, ', ['cuánto hay en depósito', true],
       '. No es un sí o un no: la disponibilidad parcial es lo normal, y de esa resta sale ' +
@@ -884,7 +977,7 @@ function construir(marca) {
     ),
     p(''),
 
-    h2('9.3 · Compra de los faltantes'),
+    h2('9.5 · Compra de los faltantes'),
     parrafo([
       'Con la verificación hecha, el botón ', ['Generar pedido de materiales', true],
       ' arma el pedido con los faltantes de esta obra, las cantidades que faltan y la fecha en que ' +
@@ -899,7 +992,7 @@ function construir(marca) {
     ),
     p(''),
 
-    h2('9.4 · Ingreso de materiales'),
+    h2('9.6 · Ingreso de materiales'),
     parrafo([
       'Cada vez que llega mercadería, abastecimiento registra el ingreso con el remito del ' +
       'proveedor. Los ingresos ', ['se suman', true],
@@ -907,7 +1000,7 @@ function construir(marca) {
       'con el último.',
     ]),
 
-    h2('9.5 · Fabricación (taller)'),
+    h2('9.7 · Fabricación (taller)'),
     parrafo([
       'Oficina técnica define qué se fabrica —por defecto, una parte por subconjunto del despiece, ' +
       'que es como está organizada la estructura— y el taller las va moviendo: pendiente, en ' +
@@ -921,7 +1014,7 @@ function construir(marca) {
     ),
     p(''),
 
-    h2('9.6 · Despacho a obra'),
+    h2('9.8 · Despacho a obra'),
     parrafo([
       'Logística arma el remito con las partes terminadas, con transporte, chofer, patente y ' +
       'destino. Una nave sale en varios viajes, así que se pueden hacer todos los remitos que haga ' +
@@ -932,7 +1025,7 @@ function construir(marca) {
       'recibe, para que vaya impreso con el camión.',
     ]),
 
-    h2('9.7 · Control de llegada a la obra'),
+    h2('9.9 · Control de llegada a la obra'),
     parrafo([
       'Cuando el camión llega, se registra quién recibió, cuándo y en qué estado: conforme, con ' +
       'observaciones o rechazado. Si no llegó conforme, hay que decir qué pasó: sin eso no se ' +
@@ -946,7 +1039,7 @@ function construir(marca) {
     ),
     p(''),
 
-    h2('9.8 · Cierre y trazabilidad'),
+    h2('9.10 · Cierre y trazabilidad'),
     parrafo([
       'Con todo entregado y confirmado, oficina técnica cierra la orden. La ', ['bitácora', true],
       ' queda guardada con cada movimiento: qué sector lo hizo, qué hizo, cuándo y con qué nombre. ' +

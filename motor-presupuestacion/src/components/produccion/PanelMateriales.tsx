@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, FileUp, Loader2, Package } from 'lucide-react'
+import CalculoEstructural from './CalculoEstructural'
 import GenerarDespiece from './GenerarDespiece'
 import { cantidad, porSubconjunto, type MaterialRow } from './tipos'
 
@@ -76,6 +77,12 @@ export default function PanelMateriales({ proyectoId, materiales, puede, onCambi
     return (
       <div className="space-y-4">
         <ListaMateriales materiales={materiales} />
+        {/* El cálculo sigue a la vista con el despiece ya cargado. Es de donde
+            salieron estos materiales, y si alguien pregunta por qué este
+            perfil, la respuesta tiene que estar acá y no en una pantalla a la
+            que ya no se puede volver. También es desde acá que se corre una
+            versión nueva cuando algo cambia. */}
+        {puede && <CalculoEstructural proyectoId={proyectoId} onCambio={onCambio} />}
         {puede && (
           <details className="text-sm">
             <summary className="cursor-pointer text-slate-500 hover:text-brand">
@@ -104,11 +111,16 @@ export default function PanelMateriales({ proyectoId, materiales, puede, onCambi
 
   return (
     <div className="space-y-4">
-      {/* Lo primero es la propuesta: la plataforma ya tiene la geometría de la
-          obra, así que el despiece lo propone ella. Subir el archivo queda
-          como alternativa, para la primera obra y para los casos especiales. */}
+      {/* El camino principal es el cálculo: la plataforma tiene la geometría
+          de la obra, calcula la estructura con las cargas de su sitio y de ahí
+          sale el despiece. Escalar otra obra parecida y subir el archivo del
+          ERP quedan como alternativas, para contrastar y para los casos que el
+          cálculo no cubre. */}
       {puede
-        ? <GenerarDespiece proyectoId={proyectoId} onCambio={onCambio} />
+        ? <>
+            <CalculoEstructural proyectoId={proyectoId} onCambio={onCambio} />
+            <GenerarDespiece proyectoId={proyectoId} onCambio={onCambio} />
+          </>
         : <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
             Oficina técnica tiene que definir el despiece de materiales antes de que
             abastecimiento pueda verificar el stock.

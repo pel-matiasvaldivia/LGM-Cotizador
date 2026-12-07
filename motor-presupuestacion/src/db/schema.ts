@@ -15,6 +15,35 @@ export interface TramoPago {
   forma: string
 }
 
+/**
+ * El criterio de cálculo de la empresa.
+ *
+ * Son las decisiones que no cambian de obra en obra y que el reglamento deja
+ * al proyectista: con qué factor se mayora el viento, cuánta flecha se acepta
+ * y con qué aceros se trabaja. Todo opcional: lo que no esté cargado usa el
+ * valor que trae la plataforma, y la memoria de cálculo imprime cuál se usó.
+ */
+export interface ParametrosCalculo {
+  factorViento?: number
+  limiteFlechaCorreaCubierta?: number
+  limiteFlechaCorreaLateral?: number
+  limiteFlechaDintel?: number
+  limiteDerivaColumna?: number
+  aceroPortico?: string
+  aceroCorrea?: string
+  /** Peso de lo que cuelga de la cubierta, kN/m². */
+  colgado?: number
+  /** Separación habitual entre pórticos, m. */
+  separacionPorticos?: number
+}
+
+/** Un perfil que el ingeniero impuso al verificar, con su motivo. */
+export interface CorreccionCalculo {
+  rol: string
+  perfil: string
+  motivo: string
+}
+
 // ─── Tenants (multi-empresa por dominio) ───────────────────────
 // Cada empresa que contrata el servicio es un tenant: se resuelve por el Host
 // del request (ver src/lib/tenant.ts) y de acá sale su identidad visible y sus
@@ -49,6 +78,12 @@ export const tenants = pgTable('tenants', {
   representanteCargo: text('representante_cargo').notNull().default(''),
   domicilioEspecial: text('domicilio_especial').notNull().default(''),
   jurisdiccion: text('jurisdiccion').notNull().default(''),
+
+  // Criterio de cálculo de la casa: el factor de mayoración del viento, los
+  // límites de flecha y los aceros con los que se trabaja. Los fija el
+  // ingeniero una vez y valen para todas las obras, y están acá —y no en el
+  // código— para que se puedan revisar.
+  parametrosCalculo: jsonb('parametros_calculo').$type<ParametrosCalculo>().notNull().default({}),
 
   // Contacto
   telefono: text('telefono').notNull().default(''),
@@ -383,11 +418,17 @@ export const materialesOrden = pgTable('materiales_orden', {
   estado: text('estado', {
     enum: ['pendiente', 'disponible', 'faltante', 'pedido', 'recibido'],
   }).notNull().default('pendiente'),
-  origen: text('origen', { enum: ['flexxus', 'explosion', 'manual'] }).notNull().default('flexxus'),
+  origen: text('origen', { enum: ['flexxus', 'explosion', 'calculo', 'manual'] }).notNull().default('flexxus'),
   // Cuando lo propuso el motor: de qué obra se escaló y con qué factor, para
   // poder explicar de dónde salió cada cantidad.
   obraReferenciaId: uuid('obra_referencia_id').references(() => obrasReferencia.id, { onDelete: 'set null' }),
   factorEscala: doublePrecision('factor_escala'),
+  // Cuando salió del cálculo estructural: de qué versión, con qué largo de
+  // pieza y cuánto pesa cada una. El largo es lo que permite pasar de piezas
+  // a barras compradas.
+  calculoId: uuid('calculo_id').references(() => calculosEstructura.id, { onDelete: 'set null' }),
+  largoMm: doublePrecision('largo_mm'),
+  pesoUnitarioKg: doublePrecision('peso_unitario_kg'),
   nota: text('nota').notNull().default(''),
   orden: integer('orden').notNull().default(0),
 
@@ -516,6 +557,44 @@ export const despachoItems = pgTable('despacho_items', {
   cantidadRecibida: doublePrecision('cantidad_recibida').notNull().default(0),
   observaciones: text('observaciones').notNull().default(''),
 }, (t) => [index('despacho_items_despacho_idx').on(t.despachoId)])
+
+// ─── Cálculo estructural ───────────────────────────────────────
+// Se guardan la entrada y la salida completas, porque un cálculo sin sus
+// datos de partida no se puede revisar ni repetir. Y se versiona en lugar de
+// sobrescribirse: si la propuesta ya salió al cliente con una versión, esa
+// versión tiene que seguir existiendo.
+export const calculosEstructura = pgTable('calculos_estructura', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  proyectoId: uuid('proyecto_id').notNull().references(() => proyectos.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull().default(1),
+
+  entrada: jsonb('entrada').notNull().default({}),
+  resultado: jsonb('resultado').notNull().default({}),
+
+  pesoEstructuraKg: doublePrecision('peso_estructura_kg').notNull().default(0),
+  kgPorM2: doublePrecision('kg_por_m2').notNull().default(0),
+  verifica: boolean('verifica').notNull().default(false),
+
+  // Mientras está en borrador es una propuesta del motor. Verificado quiere
+  // decir que un ingeniero lo revisó y puso su nombre.
+  estado: text('estado', { enum: ['borrador', 'verificado', 'rechazado'] })
+    .notNull().default('borrador'),
+  verificadoPor: uuid('verificado_por').references(() => usuarios.id, { onDelete: 'set null' }),
+  verificadoNombre: text('verificado_nombre').notNull().default(''),
+  verificadoMatricula: text('verificado_matricula').notNull().default(''),
+  verificadoAt: timestamp('verificado_at', { withTimezone: true }),
+  observaciones: text('observaciones').notNull().default(''),
+
+  correcciones: jsonb('correcciones').$type<CorreccionCalculo[]>().notNull().default([]),
+
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  createdBy: uuid('created_by').references(() => usuarios.id, { onDelete: 'set null' }),
+}, (t) => [
+  index('calculos_estructura_proyecto_idx').on(t.proyectoId, t.version),
+  index('calculos_estructura_tenant_idx').on(t.tenantId),
+  uniqueIndex('calculos_estructura_version_uq').on(t.proyectoId, t.version),
+])
 
 // ─── Obras de referencia ───────────────────────────────────────
 // El despiece de obras ya hechas, guardado como patrón junto con la geometría
@@ -747,3 +826,6 @@ export type ObraReferencia = typeof obrasReferencia.$inferSelect
 export type NuevaObraReferencia = typeof obrasReferencia.$inferInsert
 export type ObraReferenciaItem = typeof obrasReferenciaItems.$inferSelect
 export type BaseEscala = ObraReferenciaItem['base']
+export type CalculoEstructura = typeof calculosEstructura.$inferSelect
+export type NuevoCalculoEstructura = typeof calculosEstructura.$inferInsert
+export type EstadoCalculo = CalculoEstructura['estado']
