@@ -23,6 +23,22 @@
 
 name: logmetal-erp
 
+# Rotación de logs, aplicada a todos los servicios.
+#
+# El driver por defecto de Docker, `json-file`, NO rota: escribe en
+# /var/lib/docker/containers/<id>/<id>-json.log y crece hasta llenar el disco.
+# Un Postgres o un Odoo charlatán llegan a decenas de gigas en unos meses, y
+# el día que el disco se llena no falla el que escribe: falla el primero que
+# necesita reservar espacio. Normalmente la base, con "No space left on
+# device", que parece un problema de la base y es un problema de los logs.
+#
+# 10 MB por archivo y 3 archivos: 30 MB como techo por contenedor.
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   odoo:
     # La versión es una línea del .env a propósito. CONFIRMALA ANTES DE CARGAR
@@ -32,6 +48,7 @@ services:
     image: odoo:${ODOO_VERSION:-18.0}
     container_name: logmetal_odoo
     restart: unless-stopped
+    logging: *logs
     networks:
       - interna
       - logmetal
@@ -63,6 +80,7 @@ services:
     image: postgres:16-alpine
     container_name: logmetal_odoo_db
     restart: unless-stopped
+    logging: *logs
     # Sólo en la red interna: ni el cotizador ni el túnel la ven.
     networks:
       - interna
@@ -91,6 +109,7 @@ services:
     image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
     container_name: logmetal_cloudflared
     restart: unless-stopped
+    logging: *logs
     networks:
       - interna
     command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
@@ -105,6 +124,7 @@ services:
     image: postgres:16-alpine
     container_name: logmetal_odoo_backup
     restart: unless-stopped
+    logging: *logs
     networks:
       - interna
     environment:
