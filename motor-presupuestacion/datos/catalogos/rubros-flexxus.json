@@ -1,0 +1,2175 @@
+{
+ "fuente": "datos/Estructura FLEXXUS rubros y subrubros.xlsx (hoja CONSOLIDADO)",
+ "pares": [
+  {
+   "rubro": "46",
+   "rubroNombre": "01. HONORARIOS",
+   "subrubro": "331",
+   "subrubroNombre": "AFOROS MUNICIPALES",
+   "vigente": true
+  },
+  {
+   "rubro": "46",
+   "rubroNombre": "01. HONORARIOS",
+   "subrubro": "332",
+   "subrubroNombre": "APORTES PROFESIONALES",
+   "vigente": true
+  },
+  {
+   "rubro": "46",
+   "rubroNombre": "01. HONORARIOS",
+   "subrubro": "333",
+   "subrubroNombre": "ARQUITECTURA",
+   "vigente": true
+  },
+  {
+   "rubro": "47",
+   "rubroNombre": "02. PRELIMINARES",
+   "subrubro": "334",
+   "subrubroNombre": "BAÑOS QUÍMICOS",
+   "vigente": true
+  },
+  {
+   "rubro": "47",
+   "rubroNombre": "02. PRELIMINARES",
+   "subrubro": "335",
+   "subrubroNombre": "CARTEL DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "47",
+   "rubroNombre": "02. PRELIMINARES",
+   "subrubro": "336",
+   "subrubroNombre": "CIERRE PERIMETRAL",
+   "vigente": true
+  },
+  {
+   "rubro": "47",
+   "rubroNombre": "02. PRELIMINARES",
+   "subrubro": "337",
+   "subrubroNombre": "LIMPIEZA",
+   "vigente": true
+  },
+  {
+   "rubro": "47",
+   "rubroNombre": "02. PRELIMINARES",
+   "subrubro": "338",
+   "subrubroNombre": "OBRADOR",
+   "vigente": true
+  },
+  {
+   "rubro": "47",
+   "rubroNombre": "02. PRELIMINARES",
+   "subrubro": "339",
+   "subrubroNombre": "OTROS",
+   "vigente": true
+  },
+  {
+   "rubro": "47",
+   "rubroNombre": "02. PRELIMINARES",
+   "subrubro": "340",
+   "subrubroNombre": "REPLANTEO",
+   "vigente": true
+  },
+  {
+   "rubro": "48",
+   "rubroNombre": "03. MOVIMIENTO DE SUELO",
+   "subrubro": "341",
+   "subrubroNombre": "EXCAVACIÓN",
+   "vigente": true
+  },
+  {
+   "rubro": "48",
+   "rubroNombre": "03. MOVIMIENTO DE SUELO",
+   "subrubro": "342",
+   "subrubroNombre": "LIMPIEZA DE TERRENO",
+   "vigente": true
+  },
+  {
+   "rubro": "48",
+   "rubroNombre": "03. MOVIMIENTO DE SUELO",
+   "subrubro": "343",
+   "subrubroNombre": "RELLENOS, NIVELACION Y COMPACTACIÓN",
+   "vigente": true
+  },
+  {
+   "rubro": "49",
+   "rubroNombre": "04. FUNDACIONES",
+   "subrubro": "344",
+   "subrubroNombre": "EXCAVACION",
+   "vigente": true
+  },
+  {
+   "rubro": "49",
+   "rubroNombre": "04. FUNDACIONES",
+   "subrubro": "345",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "49",
+   "rubroNombre": "04. FUNDACIONES",
+   "subrubro": "346",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "50",
+   "rubroNombre": "05. ESTRUCTURA METALICA",
+   "subrubro": "347",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": true
+  },
+  {
+   "rubro": "50",
+   "rubroNombre": "05. ESTRUCTURA METALICA",
+   "subrubro": "348",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "50",
+   "rubroNombre": "05. ESTRUCTURA METALICA",
+   "subrubro": "349",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "51",
+   "rubroNombre": "06. CERRAMIENTO LATERAL",
+   "subrubro": "350",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": true
+  },
+  {
+   "rubro": "51",
+   "rubroNombre": "06. CERRAMIENTO LATERAL",
+   "subrubro": "351",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "51",
+   "rubroNombre": "06. CERRAMIENTO LATERAL",
+   "subrubro": "352",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "52",
+   "rubroNombre": "07. CERRAMIENTO CUBIERTA",
+   "subrubro": "353",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "52",
+   "rubroNombre": "07. CERRAMIENTO CUBIERTA",
+   "subrubro": "354",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "53",
+   "rubroNombre": "08. PORTONES",
+   "subrubro": "355",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": true
+  },
+  {
+   "rubro": "53",
+   "rubroNombre": "08. PORTONES",
+   "subrubro": "356",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "53",
+   "rubroNombre": "08. PORTONES",
+   "subrubro": "357",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "54",
+   "rubroNombre": "09. ESCALERAS",
+   "subrubro": "358",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": true
+  },
+  {
+   "rubro": "54",
+   "rubroNombre": "09. ESCALERAS",
+   "subrubro": "359",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "54",
+   "rubroNombre": "09. ESCALERAS",
+   "subrubro": "360",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "55",
+   "rubroNombre": "10. ALEROS",
+   "subrubro": "361",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": true
+  },
+  {
+   "rubro": "55",
+   "rubroNombre": "10. ALEROS",
+   "subrubro": "362",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "55",
+   "rubroNombre": "10. ALEROS",
+   "subrubro": "363",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "56",
+   "rubroNombre": "11. ZINGUERIA",
+   "subrubro": "364",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": true
+  },
+  {
+   "rubro": "56",
+   "rubroNombre": "11. ZINGUERIA",
+   "subrubro": "365",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "56",
+   "rubroNombre": "11. ZINGUERIA",
+   "subrubro": "366",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "57",
+   "rubroNombre": "12. CENEFA",
+   "subrubro": "367",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": true
+  },
+  {
+   "rubro": "57",
+   "rubroNombre": "12. CENEFA",
+   "subrubro": "368",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "57",
+   "rubroNombre": "12. CENEFA",
+   "subrubro": "369",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "58",
+   "rubroNombre": "13. PISO INDUSTRIAL",
+   "subrubro": "370",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "58",
+   "rubroNombre": "13. PISO INDUSTRIAL",
+   "subrubro": "371",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "59",
+   "rubroNombre": "14. VEREDIN",
+   "subrubro": "372",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "59",
+   "rubroNombre": "14. VEREDIN",
+   "subrubro": "373",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "60",
+   "rubroNombre": "15. TABIQUES LIVIANOS Y CIELORRASO",
+   "subrubro": "374",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "60",
+   "rubroNombre": "15. TABIQUES LIVIANOS Y CIELORRASO",
+   "subrubro": "375",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "61",
+   "rubroNombre": "16. CARPINTERIAS",
+   "subrubro": "376",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "61",
+   "rubroNombre": "16. CARPINTERIAS",
+   "subrubro": "377",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "62",
+   "rubroNombre": "17. REVESTIMIENTOS",
+   "subrubro": "378",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "62",
+   "rubroNombre": "17. REVESTIMIENTOS",
+   "subrubro": "379",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "63",
+   "rubroNombre": "18. INSTALACION SANITARIA",
+   "subrubro": "380",
+   "subrubroNombre": "ARTEFACTOS",
+   "vigente": true
+  },
+  {
+   "rubro": "63",
+   "rubroNombre": "18. INSTALACION SANITARIA",
+   "subrubro": "381",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "64",
+   "rubroNombre": "19. INSTALACION ELECTRICA",
+   "subrubro": "382",
+   "subrubroNombre": "ARTEFACTOS",
+   "vigente": true
+  },
+  {
+   "rubro": "64",
+   "rubroNombre": "19. INSTALACION ELECTRICA",
+   "subrubro": "383",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "64",
+   "rubroNombre": "19. INSTALACION ELECTRICA",
+   "subrubro": "384",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "65",
+   "rubroNombre": "20. SISTEMA CONTRA INCENDIOS",
+   "subrubro": "385",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "65",
+   "rubroNombre": "20. SISTEMA CONTRA INCENDIOS",
+   "subrubro": "386",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "66",
+   "rubroNombre": "21. INSTALACION TERMOMECANICA",
+   "subrubro": "387",
+   "subrubroNombre": "ARTEFACTOS",
+   "vigente": true
+  },
+  {
+   "rubro": "66",
+   "rubroNombre": "21. INSTALACION TERMOMECANICA",
+   "subrubro": "388",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "66",
+   "rubroNombre": "21. INSTALACION TERMOMECANICA",
+   "subrubro": "389",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "67",
+   "rubroNombre": "22. OBRA CIVIL",
+   "subrubro": "390",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "67",
+   "rubroNombre": "22. OBRA CIVIL",
+   "subrubro": "391",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "68",
+   "rubroNombre": "23. ESTRUCTURA METÁLICA",
+   "subrubro": "392",
+   "subrubroNombre": "FABRICACIÓN",
+   "vigente": true
+  },
+  {
+   "rubro": "68",
+   "rubroNombre": "23. ESTRUCTURA METÁLICA",
+   "subrubro": "393",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "68",
+   "rubroNombre": "23. ESTRUCTURA METÁLICA",
+   "subrubro": "394",
+   "subrubroNombre": "MONTAJE",
+   "vigente": true
+  },
+  {
+   "rubro": "69",
+   "rubroNombre": "24. LOGÍSTICA Y EQUIPOS",
+   "subrubro": "395",
+   "subrubroNombre": "EQUIPOS ALQUILADOS",
+   "vigente": true
+  },
+  {
+   "rubro": "69",
+   "rubroNombre": "24. LOGÍSTICA Y EQUIPOS",
+   "subrubro": "396",
+   "subrubroNombre": "EQUIPOS PROPIOS (COSTO X DIA)",
+   "vigente": true
+  },
+  {
+   "rubro": "69",
+   "rubroNombre": "24. LOGÍSTICA Y EQUIPOS",
+   "subrubro": "397",
+   "subrubroNombre": "FLETES PROPIOS",
+   "vigente": true
+  },
+  {
+   "rubro": "69",
+   "rubroNombre": "24. LOGÍSTICA Y EQUIPOS",
+   "subrubro": "398",
+   "subrubroNombre": "FLETES TERCEROS",
+   "vigente": true
+  },
+  {
+   "rubro": "70",
+   "rubroNombre": "25. FINAL DE OBRA",
+   "subrubro": "399",
+   "subrubroNombre": "LIMPIEZA FINAL",
+   "vigente": true
+  },
+  {
+   "rubro": "70",
+   "rubroNombre": "25. FINAL DE OBRA",
+   "subrubro": "400",
+   "subrubroNombre": "PUESTA EN MARCHA",
+   "vigente": true
+  },
+  {
+   "rubro": "71",
+   "rubroNombre": "26. COSTOS INDIRECTOS DE OBRA",
+   "subrubro": "401",
+   "subrubroNombre": "ADMINISTRACIÓN DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "71",
+   "rubroNombre": "26. COSTOS INDIRECTOS DE OBRA",
+   "subrubro": "402",
+   "subrubroNombre": "MOVILIDAD",
+   "vigente": true
+  },
+  {
+   "rubro": "71",
+   "rubroNombre": "26. COSTOS INDIRECTOS DE OBRA",
+   "subrubro": "403",
+   "subrubroNombre": "OTROS",
+   "vigente": true
+  },
+  {
+   "rubro": "71",
+   "rubroNombre": "26. COSTOS INDIRECTOS DE OBRA",
+   "subrubro": "404",
+   "subrubroNombre": "SEGURIDAD DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "71",
+   "rubroNombre": "26. COSTOS INDIRECTOS DE OBRA",
+   "subrubro": "405",
+   "subrubroNombre": "VIÁTICOS",
+   "vigente": true
+  },
+  {
+   "rubro": "72",
+   "rubroNombre": "27. COSTOS COMERCIALES Y FINANCIEROS",
+   "subrubro": "406",
+   "subrubroNombre": "COMISIÓN DE VENTA",
+   "vigente": true
+  },
+  {
+   "rubro": "72",
+   "rubroNombre": "27. COSTOS COMERCIALES Y FINANCIEROS",
+   "subrubro": "407",
+   "subrubroNombre": "COSTOS FINANCIEROS",
+   "vigente": true
+  },
+  {
+   "rubro": "72",
+   "rubroNombre": "27. COSTOS COMERCIALES Y FINANCIEROS",
+   "subrubro": "408",
+   "subrubroNombre": "IMPUESTOS (IVA, IIBB)",
+   "vigente": true
+  },
+  {
+   "rubro": "72",
+   "rubroNombre": "27. COSTOS COMERCIALES Y FINANCIEROS",
+   "subrubro": "409",
+   "subrubroNombre": "COSTOS ANTEPROYECTO",
+   "vigente": true
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "28",
+   "subrubroNombre": "1.5 MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "29",
+   "subrubroNombre": "1.7 ALQUILERES",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "30",
+   "subrubroNombre": "1.4 MÓDULO OBRADOR",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "31",
+   "subrubroNombre": "1.6 MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "32",
+   "subrubroNombre": "PROVISIÓN DE AGUA POTABLE",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "33",
+   "subrubroNombre": "1.3 REPLANTEO",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "305",
+   "subrubroNombre": "1.2 MOVIMIENTO DE SUELOS",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "306",
+   "subrubroNombre": "1.8 TOMA DE NIVELES",
+   "vigente": false
+  },
+  {
+   "rubro": "5",
+   "rubroNombre": "Z - NO USAR - A. TAREAS PRELIMINARES",
+   "subrubro": "308",
+   "subrubroNombre": "1.1.DOCUMENTACION TECNICA",
+   "vigente": false
+  },
+  {
+   "rubro": "6",
+   "rubroNombre": "Z - NO USAR - B. OBRA CIVIL - FUNDACIONES",
+   "subrubro": "34",
+   "subrubroNombre": "NO USAR----------INSERTOS",
+   "vigente": false
+  },
+  {
+   "rubro": "6",
+   "rubroNombre": "Z - NO USAR - B. OBRA CIVIL - FUNDACIONES",
+   "subrubro": "35",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "6",
+   "rubroNombre": "Z - NO USAR - B. OBRA CIVIL - FUNDACIONES",
+   "subrubro": "37",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "31",
+   "rubroNombre": "Z - NO USAR - B.1. OBRA CIVIL - CONTRAPISOS",
+   "subrubro": "292",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "31",
+   "rubroNombre": "Z - NO USAR - B.1. OBRA CIVIL - CONTRAPISOS",
+   "subrubro": "293",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "144",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "145",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "170",
+   "subrubroNombre": "ENCOFRADOS Y APUNTALAMIENTO",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "312",
+   "subrubroNombre": "VEREDIN M.O.",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "313",
+   "subrubroNombre": "VEREDIN MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "314",
+   "subrubroNombre": "MURO M.O",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "315",
+   "subrubroNombre": "MURO MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "29",
+   "rubroNombre": "Z - NO USAR - B.2 OBRA CIVIL",
+   "subrubro": "316",
+   "subrubroNombre": "ALQUILERES",
+   "vigente": false
+  },
+  {
+   "rubro": "44",
+   "rubroNombre": "Z - NO USAR - B.3 OBRA CIVIL - PAVIMENTOS",
+   "subrubro": "327",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "44",
+   "rubroNombre": "Z - NO USAR - B.3 OBRA CIVIL - PAVIMENTOS",
+   "subrubro": "328",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "91",
+   "subrubroNombre": "COLUMNNAS MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "92",
+   "subrubroNombre": "TENSORES M.O.",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "93",
+   "subrubroNombre": "CORREAS DE COMPRESIÓN MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "94",
+   "subrubroNombre": "TENSORES MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "98",
+   "subrubroNombre": "NO USAR----------PLACAS",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "99",
+   "subrubroNombre": "MANO DE OBRA DE FABRICACIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "138",
+   "subrubroNombre": "NO USAR----------ESTRUCTURA GENERAL",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "139",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "140",
+   "subrubroNombre": "ALQUILERES",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "141",
+   "subrubroNombre": "BULONERÍA",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "152",
+   "subrubroNombre": "NO USAR----------ESCALERA",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "153",
+   "subrubroNombre": "CORREAS DE COMPRESION M.O.",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "300",
+   "subrubroNombre": "INSERTOS MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "317",
+   "subrubroNombre": "COLUMNAS M.O.",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "318",
+   "subrubroNombre": "INSERTOS M.O.",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "324",
+   "subrubroNombre": "VIGAS MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "19",
+   "rubroNombre": "Z - NO USAR - C. ESTRUCTURA PRINCIPAL",
+   "subrubro": "325",
+   "subrubroNombre": "VIGAS M.O.",
+   "vigente": false
+  },
+  {
+   "rubro": "41",
+   "rubroNombre": "Z - NO USAR - D. CERRAMIENTO DE CUBIERTA",
+   "subrubro": "296",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "41",
+   "rubroNombre": "Z - NO USAR - D. CERRAMIENTO DE CUBIERTA",
+   "subrubro": "297",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "41",
+   "rubroNombre": "Z - NO USAR - D. CERRAMIENTO DE CUBIERTA",
+   "subrubro": "319",
+   "subrubroNombre": "ALQUILERES",
+   "vigente": false
+  },
+  {
+   "rubro": "45",
+   "rubroNombre": "Z - NO USAR - D.1 CERRAMIENTO DE TERRENO",
+   "subrubro": "329",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "45",
+   "rubroNombre": "Z - NO USAR - D.1 CERRAMIENTO DE TERRENO",
+   "subrubro": "330",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "40",
+   "rubroNombre": "Z - NO USAR - E. CERRAMIENTO LATERAL",
+   "subrubro": "294",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "40",
+   "rubroNombre": "Z - NO USAR - E. CERRAMIENTO LATERAL",
+   "subrubro": "295",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "40",
+   "rubroNombre": "Z - NO USAR - E. CERRAMIENTO LATERAL",
+   "subrubro": "320",
+   "subrubroNombre": "ALQUILERES",
+   "vigente": false
+  },
+  {
+   "rubro": "42",
+   "rubroNombre": "Z - NO USAR - F. ENTREPISOS",
+   "subrubro": "298",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "42",
+   "rubroNombre": "Z - NO USAR - F. ENTREPISOS",
+   "subrubro": "299",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "42",
+   "rubroNombre": "Z - NO USAR - F. ENTREPISOS",
+   "subrubro": "321",
+   "subrubroNombre": "ALQUILERES",
+   "vigente": false
+  },
+  {
+   "rubro": "42",
+   "rubroNombre": "Z - NO USAR - F. ENTREPISOS",
+   "subrubro": "322",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": false
+  },
+  {
+   "rubro": "43",
+   "rubroNombre": "Z - NO USAR - G. ESCALERA",
+   "subrubro": "301",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "43",
+   "rubroNombre": "Z - NO USAR - G. ESCALERA",
+   "subrubro": "302",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": false
+  },
+  {
+   "rubro": "43",
+   "rubroNombre": "Z - NO USAR - G. ESCALERA",
+   "subrubro": "303",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": false
+  },
+  {
+   "rubro": "17",
+   "rubroNombre": "Z - NO USAR - H. CARPINTERÍA",
+   "subrubro": "81",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "17",
+   "rubroNombre": "Z - NO USAR - H. CARPINTERÍA",
+   "subrubro": "82",
+   "subrubroNombre": "NO USAR----------CARPINTERÍA MADERA",
+   "vigente": false
+  },
+  {
+   "rubro": "17",
+   "rubroNombre": "Z - NO USAR - H. CARPINTERÍA",
+   "subrubro": "83",
+   "subrubroNombre": "NO USAR----------CARPINTERÍA FACHADA VIDRIADA",
+   "vigente": false
+  },
+  {
+   "rubro": "17",
+   "rubroNombre": "Z - NO USAR - H. CARPINTERÍA",
+   "subrubro": "84",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": false
+  },
+  {
+   "rubro": "17",
+   "rubroNombre": "Z - NO USAR - H. CARPINTERÍA",
+   "subrubro": "128",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": false
+  },
+  {
+   "rubro": "17",
+   "rubroNombre": "Z - NO USAR - H. CARPINTERÍA",
+   "subrubro": "230",
+   "subrubroNombre": "NO USAR----------HERRAJES E INSUMOS",
+   "vigente": false
+  },
+  {
+   "rubro": "24",
+   "rubroNombre": "Z - NO USAR - I. PORTONES",
+   "subrubro": "120",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "24",
+   "rubroNombre": "Z - NO USAR - I. PORTONES",
+   "subrubro": "121",
+   "subrubroNombre": "MANO DE OBRA FABRICACION",
+   "vigente": false
+  },
+  {
+   "rubro": "24",
+   "rubroNombre": "Z - NO USAR - I. PORTONES",
+   "subrubro": "259",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": false
+  },
+  {
+   "rubro": "16",
+   "rubroNombre": "Z - NO USAR - J. TABIQUES LIVIANOS Y CIELORRASOS",
+   "subrubro": "77",
+   "subrubroNombre": "NO USAR----------MATERIALES TABIQUES",
+   "vigente": false
+  },
+  {
+   "rubro": "16",
+   "rubroNombre": "Z - NO USAR - J. TABIQUES LIVIANOS Y CIELORRASOS",
+   "subrubro": "78",
+   "subrubroNombre": "NO USAR----------MANO DE OBRA TABIQUES",
+   "vigente": false
+  },
+  {
+   "rubro": "16",
+   "rubroNombre": "Z - NO USAR - J. TABIQUES LIVIANOS Y CIELORRASOS",
+   "subrubro": "79",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "16",
+   "rubroNombre": "Z - NO USAR - J. TABIQUES LIVIANOS Y CIELORRASOS",
+   "subrubro": "80",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "39",
+   "rubroNombre": "Z - NO USAR - K. REVESTIMIENTOS",
+   "subrubro": "283",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "39",
+   "rubroNombre": "Z - NO USAR - K. REVESTIMIENTOS",
+   "subrubro": "284",
+   "subrubroNombre": "NO USAR----------MATERIAL DE PISO",
+   "vigente": false
+  },
+  {
+   "rubro": "39",
+   "rubroNombre": "Z - NO USAR - K. REVESTIMIENTOS",
+   "subrubro": "285",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "39",
+   "rubroNombre": "Z - NO USAR - K. REVESTIMIENTOS",
+   "subrubro": "286",
+   "subrubroNombre": "NO USAR----------INSUMOS",
+   "vigente": false
+  },
+  {
+   "rubro": "13",
+   "rubroNombre": "Z - NO USAR - L. INSTALACIONES ELÉCTRICAS",
+   "subrubro": "64",
+   "subrubroNombre": "NO USAR----------TABLEROS",
+   "vigente": false
+  },
+  {
+   "rubro": "13",
+   "rubroNombre": "Z - NO USAR - L. INSTALACIONES ELÉCTRICAS",
+   "subrubro": "65",
+   "subrubroNombre": "NO USAR----------CAÑERIA",
+   "vigente": false
+  },
+  {
+   "rubro": "13",
+   "rubroNombre": "Z - NO USAR - L. INSTALACIONES ELÉCTRICAS",
+   "subrubro": "67",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "13",
+   "rubroNombre": "Z - NO USAR - L. INSTALACIONES ELÉCTRICAS",
+   "subrubro": "69",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "13",
+   "rubroNombre": "Z - NO USAR - L. INSTALACIONES ELÉCTRICAS",
+   "subrubro": "249",
+   "subrubroNombre": "NO USAR----------INSUMOS",
+   "vigente": false
+  },
+  {
+   "rubro": "12",
+   "rubroNombre": "Z - NO USAR - M. INSTALACIONES SANITARIAS",
+   "subrubro": "61",
+   "subrubroNombre": "PLUVIAL",
+   "vigente": false
+  },
+  {
+   "rubro": "12",
+   "rubroNombre": "Z - NO USAR - M. INSTALACIONES SANITARIAS",
+   "subrubro": "62",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "12",
+   "rubroNombre": "Z - NO USAR - M. INSTALACIONES SANITARIAS",
+   "subrubro": "63",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "14",
+   "rubroNombre": "Z - NO USAR - N. INSTALACIÓN CONTRA INCENDIOS",
+   "subrubro": "250",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "14",
+   "rubroNombre": "Z - NO USAR - N. INSTALACIÓN CONTRA INCENDIOS",
+   "subrubro": "251",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "15",
+   "rubroNombre": "Z - NO USAR - O. INSTALACIÓN DE GAS",
+   "subrubro": "75",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "15",
+   "rubroNombre": "Z - NO USAR - O. INSTALACIÓN DE GAS",
+   "subrubro": "252",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "32",
+   "rubroNombre": "Z - NO USAR - P. ALQUILERES",
+   "subrubro": "173",
+   "subrubroNombre": "MÓDULOS",
+   "vigente": false
+  },
+  {
+   "rubro": "32",
+   "rubroNombre": "Z - NO USAR - P. ALQUILERES",
+   "subrubro": "174",
+   "subrubroNombre": "BAÑOS QUÍMICOS",
+   "vigente": false
+  },
+  {
+   "rubro": "32",
+   "rubroNombre": "Z - NO USAR - P. ALQUILERES",
+   "subrubro": "175",
+   "subrubroNombre": "HERRAMIENTAS",
+   "vigente": false
+  },
+  {
+   "rubro": "32",
+   "rubroNombre": "Z - NO USAR - P. ALQUILERES",
+   "subrubro": "176",
+   "subrubroNombre": "MAQUINARIAS",
+   "vigente": false
+  },
+  {
+   "rubro": "32",
+   "rubroNombre": "Z - NO USAR - P. ALQUILERES",
+   "subrubro": "177",
+   "subrubroNombre": "VEHÍCULOS",
+   "vigente": false
+  },
+  {
+   "rubro": "32",
+   "rubroNombre": "Z - NO USAR - P. ALQUILERES",
+   "subrubro": "178",
+   "subrubroNombre": "TUBO DE OXÍGENO",
+   "vigente": false
+  },
+  {
+   "rubro": "32",
+   "rubroNombre": "Z - NO USAR - P. ALQUILERES",
+   "subrubro": "276",
+   "subrubroNombre": "SATELITAL",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "52",
+   "subrubroNombre": "COMISIONES DE VENTA",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "53",
+   "subrubroNombre": "NO USAR---------ELEMENTOS DE PROTECCIÓN PERSONAL",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "54",
+   "subrubroNombre": "COMBUSTIBLE",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "55",
+   "subrubroNombre": "NO USAR----------HERRAMIENTAS",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "56",
+   "subrubroNombre": "NO USAR----------CONSUMIBLES",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "57",
+   "subrubroNombre": "GASTOS GENERALES",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "58",
+   "subrubroNombre": "IMPREVISTOS",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "169",
+   "subrubroNombre": "LIMPIEZA DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "206",
+   "subrubroNombre": "SEGURO AUTOMOTOR",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "207",
+   "subrubroNombre": "SEGURO TÉCNICO",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "208",
+   "subrubroNombre": "SEGURO INTEGRAL DE COMERCIO",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "209",
+   "subrubroNombre": "COOPERACIÓN OUCRA",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "210",
+   "subrubroNombre": "PEJAES Y FITO SANITARIO",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "211",
+   "subrubroNombre": "TANQUES DE AGUA",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "212",
+   "subrubroNombre": "CARTELERIA Y PLOTEOS",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "213",
+   "subrubroNombre": "LIBRERÍA Y PAPELERÍA",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "226",
+   "subrubroNombre": "FLETES",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "267",
+   "subrubroNombre": "SERVICIO DE MENSAJERÍA",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "270",
+   "subrubroNombre": "GTOS MUNICIPALES",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "274",
+   "subrubroNombre": "ENERGIA ELECTRICA",
+   "vigente": false
+  },
+  {
+   "rubro": "11",
+   "rubroNombre": "Z - NO USAR - Q. GASTOS GENERALES",
+   "subrubro": "290",
+   "subrubroNombre": "COMIDA Y REFRIGERIOS",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "187",
+   "subrubroNombre": "NO USAR----------DISCOS DE CORTE METAL",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "188",
+   "subrubroNombre": "NO USAR----------DISCO DE AMOLAR",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "190",
+   "subrubroNombre": "NO USAR----------DISCO CORTE MADERA",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "191",
+   "subrubroNombre": "NO USAR----------DISCO DE CORTE DE VIDEA",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "192",
+   "subrubroNombre": "NO USAR----------ELECTRODOS",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "193",
+   "subrubroNombre": "NO USAR----------ALAMBRE DE SOLDAR",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "194",
+   "subrubroNombre": "NO USAR----------OXÍGENO",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "272",
+   "subrubroNombre": "NO USAR----------ACETILENO",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "273",
+   "subrubroNombre": "STARGOLD C-20",
+   "vigente": false
+  },
+  {
+   "rubro": "35",
+   "rubroNombre": "Z - NO USAR - R. INSUMOS Y CONSUMIBLES",
+   "subrubro": "304",
+   "subrubroNombre": "INSUMOS Y CONSUMIBLES",
+   "vigente": false
+  },
+  {
+   "rubro": "34",
+   "rubroNombre": "Z - NO USAR - S. HERRAMIENTAS/MÁQUINAS",
+   "subrubro": "182",
+   "subrubroNombre": "HERRAMIENTAS ELÉCTRICAS",
+   "vigente": false
+  },
+  {
+   "rubro": "34",
+   "rubroNombre": "Z - NO USAR - S. HERRAMIENTAS/MÁQUINAS",
+   "subrubro": "183",
+   "subrubroNombre": "HERRAMIENTAS DE MANO",
+   "vigente": false
+  },
+  {
+   "rubro": "34",
+   "rubroNombre": "Z - NO USAR - S. HERRAMIENTAS/MÁQUINAS",
+   "subrubro": "184",
+   "subrubroNombre": "REPUESTOS",
+   "vigente": false
+  },
+  {
+   "rubro": "34",
+   "rubroNombre": "Z - NO USAR - S. HERRAMIENTAS/MÁQUINAS",
+   "subrubro": "185",
+   "subrubroNombre": "NO USAR----------INSUMOS",
+   "vigente": false
+  },
+  {
+   "rubro": "34",
+   "rubroNombre": "Z - NO USAR - S. HERRAMIENTAS/MÁQUINAS",
+   "subrubro": "186",
+   "subrubroNombre": "MANO DE OBRA REPARACIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "34",
+   "rubroNombre": "Z - NO USAR - S. HERRAMIENTAS/MÁQUINAS",
+   "subrubro": "307",
+   "subrubroNombre": "MAQUINARIA PESADA",
+   "vigente": false
+  },
+  {
+   "rubro": "37",
+   "rubroNombre": "Z - NO USAR - T. VEHÍCULOS",
+   "subrubro": "201",
+   "subrubroNombre": "NO USAR----------BATERÍA",
+   "vigente": false
+  },
+  {
+   "rubro": "37",
+   "rubroNombre": "Z - NO USAR - T. VEHÍCULOS",
+   "subrubro": "202",
+   "subrubroNombre": "NO USAR----------CUBIERTA",
+   "vigente": false
+  },
+  {
+   "rubro": "37",
+   "rubroNombre": "Z - NO USAR - T. VEHÍCULOS",
+   "subrubro": "203",
+   "subrubroNombre": "REPUESTOS Y MANTENIMIENTO DE VEHICULOS",
+   "vigente": false
+  },
+  {
+   "rubro": "37",
+   "rubroNombre": "Z - NO USAR - T. VEHÍCULOS",
+   "subrubro": "204",
+   "subrubroNombre": "NO USAR----------MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "37",
+   "rubroNombre": "Z - NO USAR - T. VEHÍCULOS",
+   "subrubro": "205",
+   "subrubroNombre": "NO USAR----------INSUMOS DE VEHÍCULOS",
+   "vigente": false
+  },
+  {
+   "rubro": "26",
+   "rubroNombre": "Z - NO USAR - U. TRANSPORTE",
+   "subrubro": "125",
+   "subrubroNombre": "FLETES",
+   "vigente": false
+  },
+  {
+   "rubro": "26",
+   "rubroNombre": "Z - NO USAR - U. TRANSPORTE",
+   "subrubro": "126",
+   "subrubroNombre": "PEAJES Y VIATICOS",
+   "vigente": false
+  },
+  {
+   "rubro": "26",
+   "rubroNombre": "Z - NO USAR - U. TRANSPORTE",
+   "subrubro": "149",
+   "subrubroNombre": "ALQUILER DE VEHÍCULOS",
+   "vigente": false
+  },
+  {
+   "rubro": "26",
+   "rubroNombre": "Z - NO USAR - U. TRANSPORTE",
+   "subrubro": "323",
+   "subrubroNombre": "COMBUSTIBLE",
+   "vigente": false
+  },
+  {
+   "rubro": "33",
+   "rubroNombre": "Z - NO USAR - V. ALOJAMIENTOS",
+   "subrubro": "180",
+   "subrubroNombre": "ALOJAMIENTOS",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "129",
+   "subrubroNombre": "IVA",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "130",
+   "subrubroNombre": "INGRESOS BRUTOS",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "216",
+   "subrubroNombre": "931",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "217",
+   "subrubroNombre": "RET IIBB",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "218",
+   "subrubroNombre": "CUOTA SINDICAL",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "219",
+   "subrubroNombre": "GCIA DE PERS FÍSICA",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "220",
+   "subrubroNombre": "GCIA DE PER JCA",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "221",
+   "subrubroNombre": "BIENES PERSONALES",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "222",
+   "subrubroNombre": "ANTICIPO DE GANACIA",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "288",
+   "subrubroNombre": "MULTA SUBSECRETARIA DE TRABAJO",
+   "vigente": false
+  },
+  {
+   "rubro": "27",
+   "rubroNombre": "Z - NO USAR - W. IMPUESTOS",
+   "subrubro": "289",
+   "subrubroNombre": "DEBITO Y CREDITO",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "13",
+   "subrubroNombre": "PROYECTO DE ARQUITECTURA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "14",
+   "subrubroNombre": "CALCULO Y DISEÑO DE ESTRUCTURA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "15",
+   "subrubroNombre": "DISEÑO DE FABRICACIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "16",
+   "subrubroNombre": "ENSAYOS NO DESTRUCTIVO DE SOLDADURA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "17",
+   "subrubroNombre": "ESTUDIO DE SUELOS",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "18",
+   "subrubroNombre": "PROYECTO DE INSTALACIONES SANITARIAS",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "19",
+   "subrubroNombre": "PROYECTO DE INSTALACIONES ELÉCTRICAS",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "20",
+   "subrubroNombre": "PRESENTACIÓN MUNICIPAL",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "146",
+   "subrubroNombre": "ENSAYOS DE HORMIGÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "147",
+   "subrubroNombre": "AUDITORIAS",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "148",
+   "subrubroNombre": "RELEVAMIENTOS",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "150",
+   "subrubroNombre": "HIGIENE Y SEGURIDAD",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "151",
+   "subrubroNombre": "DIRECCIÓN TÉCNICA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "167",
+   "subrubroNombre": "ENSAYO DE ADHERENCIA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "168",
+   "subrubroNombre": "INSPECCIÓN DE CALIDAD PINTURA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "223",
+   "subrubroNombre": "ABOGADO",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "224",
+   "subrubroNombre": "ESTUDIO CONTABLE Y ASESORÍA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "225",
+   "subrubroNombre": "PATROCINIO LETRADO",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "265",
+   "subrubroNombre": "HONORARIOS DE PUBLICIDAD/WEB",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "266",
+   "subrubroNombre": "SERVICIO TÉCNICO INFORMÁTICO",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "268",
+   "subrubroNombre": "SGC ISO 9001",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "269",
+   "subrubroNombre": "SERVICIO VIGILANCIA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "271",
+   "subrubroNombre": "INFORME IMPACATO AMBIENTAL",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "275",
+   "subrubroNombre": "ESCRIBANIA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "278",
+   "subrubroNombre": "HONORARIOS GESTORIA Y VARIOS",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "309",
+   "subrubroNombre": "SERVICIO DE ASESORAMIENTO",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "311",
+   "subrubroNombre": "SUPERVICION DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "1",
+   "rubroNombre": "Z - NO USAR - X. HONORARIOS",
+   "subrubro": "326",
+   "subrubroNombre": "CAPACITACION",
+   "vigente": false
+  },
+  {
+   "rubro": "30",
+   "rubroNombre": "Z - NO USAR - Y.MANTENIMIENTO EDILICIO",
+   "subrubro": "158",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "30",
+   "rubroNombre": "Z - NO USAR - Y.MANTENIMIENTO EDILICIO",
+   "subrubro": "291",
+   "subrubroNombre": "MATERIALES",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "103",
+   "subrubroNombre": "PERFILERÍA",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "104",
+   "subrubroNombre": "AISLACIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "105",
+   "subrubroNombre": "CHAPA",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "107",
+   "subrubroNombre": "ZINGUERÍA Y CANALETAS",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "108",
+   "subrubroNombre": "MANO DE OBRA FABRICACIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "109",
+   "subrubroNombre": "MANO DE OBRA MONTAJE",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "160",
+   "subrubroNombre": "PANEL",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "165",
+   "subrubroNombre": "ELEMENTOS DE SUJECIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "166",
+   "subrubroNombre": "PORTONES",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "234",
+   "subrubroNombre": "INSUMOS",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "241",
+   "subrubroNombre": "SELLADORES",
+   "vigente": false
+  },
+  {
+   "rubro": "20",
+   "rubroNombre": "Z. NO USAR CIERRE LATERAL",
+   "subrubro": "287",
+   "subrubroNombre": "PLACA",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "40",
+   "subrubroNombre": "PERFILERÍA",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "41",
+   "subrubroNombre": "AISLACIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "42",
+   "subrubroNombre": "CHAPA",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "100",
+   "subrubroNombre": "ZINGUERÍA Y CANALETAS",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "101",
+   "subrubroNombre": "MANO DE OBRA DE FABRICACIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "102",
+   "subrubroNombre": "MANO DBRA DE MONTAJE",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "161",
+   "subrubroNombre": "PANEL",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "164",
+   "subrubroNombre": "ELEMENTOS DE SUJECIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "8",
+   "rubroNombre": "Z. NO USAR----------CUBIERTA METÁLICA",
+   "subrubro": "239",
+   "subrubroNombre": "SELLADORES",
+   "vigente": false
+  },
+  {
+   "rubro": "10",
+   "rubroNombre": "Z. NO USAR---------VIÁTICOS, ALOJAMIENTO Y FLETES",
+   "subrubro": "48",
+   "subrubroNombre": "ALOJAMIENTO",
+   "vigente": false
+  },
+  {
+   "rubro": "10",
+   "rubroNombre": "Z. NO USAR---------VIÁTICOS, ALOJAMIENTO Y FLETES",
+   "subrubro": "49",
+   "subrubroNombre": "FLETES",
+   "vigente": false
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "195",
+   "subrubroNombre": "SUELDOS",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "196",
+   "subrubroNombre": "VIÁTICOS",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "197",
+   "subrubroNombre": "EPP",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "198",
+   "subrubroNombre": "INDEMNIZACIONES",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "199",
+   "subrubroNombre": "SEGURO DE ACCIDENTES",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "200",
+   "subrubroNombre": "PREMIOS",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "214",
+   "subrubroNombre": "CÓDIGO CAJA FORENSE",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "215",
+   "subrubroNombre": "CÓDIGO INDEMNIZATORIO",
+   "vigente": true
+  },
+  {
+   "rubro": "36",
+   "rubroNombre": "Z. PERSONAL",
+   "subrubro": "310",
+   "subrubroNombre": "GASTOS MEDICOS",
+   "vigente": true
+  },
+  {
+   "rubro": "25",
+   "rubroNombre": "Z. PISO INDUSTRIAL",
+   "subrubro": "123",
+   "subrubroNombre": "MATERIALES",
+   "vigente": true
+  },
+  {
+   "rubro": "25",
+   "rubroNombre": "Z. PISO INDUSTRIAL",
+   "subrubro": "124",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": true
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "117",
+   "subrubroNombre": "ESTRUCTURA",
+   "vigente": false
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "118",
+   "subrubroNombre": "INSUMOS",
+   "vigente": false
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "119",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "131",
+   "subrubroNombre": "MONTAJE EN OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "133",
+   "subrubroNombre": "ARMADURA DE HIERRO",
+   "vigente": false
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "134",
+   "subrubroNombre": "APUNTALAMIENTO Y ENCOFRADOS",
+   "vigente": false
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "135",
+   "subrubroNombre": "HORMIGÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "23",
+   "rubroNombre": "Z.NO USAR----------ENTREPISOS / LOSAS",
+   "subrubro": "244",
+   "subrubroNombre": "ELEMENTOS DE SUJECIÓN",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "86",
+   "subrubroNombre": "LATEX PARA INTERIOR",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "87",
+   "subrubroNombre": "LATEX PARA EXTERIOR",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "88",
+   "subrubroNombre": "ESMALTE SINTÉTICO",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "163",
+   "subrubroNombre": "ESTRUCTURA METÁLICA",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "228",
+   "subrubroNombre": "HERRAMIENTAS",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "229",
+   "subrubroNombre": "REVESTIMIENTO IMPERMEABLE",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "253",
+   "subrubroNombre": "MANO DE OBRA",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "254",
+   "subrubroNombre": "INSUMOS (LIJA, RODILLOS, PINCELES , TRAPOS, ETC)",
+   "vigente": false
+  },
+  {
+   "rubro": "18",
+   "rubroNombre": "Z.NO USAR--------REVESTIMIENTO PLASTICO Y PINTURA",
+   "subrubro": "277",
+   "subrubroNombre": "TINNER",
+   "vigente": false
+  }
+ ]
+}

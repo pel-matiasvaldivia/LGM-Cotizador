@@ -110,3 +110,44 @@ Nota para las dos: los permisos se comprueban contando registros, no con
 `check_access_rights`. Ese método cambió de nombre entre versiones de Odoo
 —en 19 ya no está—, así que preguntar con él devuelve un error que parece de
 permisos y no lo es.
+
+## Migrar el maestro de artículos
+
+`scripts/odoo-importar-maestro.mjs`, también sin dependencias y también para
+correr dentro del contenedor. Toma la exportación del ERP viejo —el mismo CSV
+que lee `cruzar-maestro.mjs`: Windows-1252, celdas como fórmula de Excel— y
+la lleva a `product.template`.
+
+```bash
+docker compose cp scripts/odoo-importar-maestro.mjs app:/tmp/importar.mjs
+docker compose cp Listado.csv app:/tmp/maestro.csv
+docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.csv
+docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.csv --aplicar
+```
+
+**Sin `--aplicar` no escribe nada** y dice qué haría: qué columnas reconoció,
+cuántos artículos vienen sin código o repetidos, qué unidades no tienen
+equivalencia, y cuántos crearía y actualizaría.
+
+**Es idempotente**, y eso es lo que lo hace útil más de una vez. La llave es
+el código interno: crea lo que falta, actualiza sólo los campos que
+cambiaron y no toca el resto. Se puede correr contra una base de prueba,
+mirar los desvíos, corregir el maestro viejo y repetir; y el día que alguien
+cargue artículos nuevos en el sistema que siga vivo, vuelve a correrse sin
+duplicar nada. El asistente de importación de Odoo, subido dos veces,
+duplica el maestro entero.
+
+Las columnas se detectan por sinónimos y **se imprime el mapeo encontrado**,
+porque los nombres del ERP viejo no están garantizados. Si alguno sale mal se
+corrige con `--col costo="ULTIMO COSTO"` sin tocar el script.
+
+Lo que no se trae por defecto: los costos (`--con-costos`) y las existencias
+(`--con-stock`). Las existencias escriben un ajuste de inventario con fecha
+de hoy, y a partir de ahí cualquier diferencia contra el conteo físico queda
+como un faltante de la empresa y no como un dato que vino del sistema viejo.
+Lo habitual es contar, no migrar.
+
+**Antes de migrar, limpiar.** `scripts/catalogos/cruzar-maestro.mjs` lista los
+artículos cuyo peso declarado en el nombre no coincide con el catálogo del
+proveedor; eran 16. Un dato malo migrado a un sistema nuevo queda legitimado:
+después nadie se acuerda de dónde salió.
