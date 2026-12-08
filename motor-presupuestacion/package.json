@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
     "manual": "node docs/manual-operaciones/generar-manual.mjs",
-    "obra-referencia": "tsx scripts/obra-referencia.ts"
+    "obra-referencia": "tsx scripts/obra-referencia.ts",
+    "odoo-probar": "tsx scripts/odoo-probar.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.111.0",

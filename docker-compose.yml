@@ -1,3 +1,19 @@
+# Rotación de logs, aplicada a todos los servicios.
+#
+# El driver por defecto de Docker, `json-file`, NO rota: escribe en
+# /var/lib/docker/containers/<id>/<id>-json.log y crece hasta llenar el disco.
+# Un Postgres o un Odoo charlatán llegan a decenas de gigas en unos meses, y
+# el día que el disco se llena no falla el que escribe: falla el primero que
+# necesita reservar espacio. Normalmente la base, con "No space left on
+# device", que parece un problema de la base y es un problema de los logs.
+#
+# 10 MB por archivo y 3 archivos: 30 MB como techo por contenedor.
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   app:
     # Imagen publicada por el CI en cada push. El tag sigue a la rama: `main` es
@@ -7,6 +23,7 @@ services:
     image: ghcr.io/pel-matiasvaldivia/lgm-cotizador:${IMAGE_TAG:-main}
     container_name: logmetal_app
     restart: unless-stopped
+    logging: *logs
     ports:
       - "3300:3000"
     env_file:
@@ -55,6 +72,7 @@ services:
     image: postgres:16-alpine
     container_name: logmetal_db
     restart: unless-stopped
+    logging: *logs
     environment:
       - POSTGRES_USER=lgm
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD en .env}
@@ -74,6 +92,7 @@ services:
     image: postgres:16-alpine
     container_name: logmetal_backup
     restart: unless-stopped
+    logging: *logs
     environment:
       - PGHOST=db
       - PGUSER=lgm
