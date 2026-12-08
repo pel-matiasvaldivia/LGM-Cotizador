@@ -1,0 +1,20 @@
+# Secretos y estado local: nada de esto va al repositorio.
+.env
+
+# Credenciales y configuración real del túnel. El UUID identifica el túnel y
+# el JSON lleva su secreto: con ese archivo cualquiera publica tráfico en
+# erp.logmetal.com.ar.
+cloudflared/config.yml
+cloudflared/credentials.json
+cloudflared/*.json
+
+# Copias locales.
+backups/
+
+# Módulos externos: se traen con scripts/traer-addons.sh, no se versionan.
+# Clonar la localización argentina dentro de este repo mezcla dos historias
+# y hace imposible actualizarla.
+addons/*
+!addons/README.md
+!addons/.gitkeep
+!addons/fuentes.txt.example

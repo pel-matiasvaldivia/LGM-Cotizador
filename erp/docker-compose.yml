@@ -1,0 +1,140 @@
+# ERP — Odoo Community
+#
+# Proyecto compose APARTE del cotizador. Se levanta solo, se actualiza solo y
+# se puede mover a su propio repositorio tal como está: lo único que comparte
+# con el cotizador es una red de Docker con nombre.
+#
+# CÓMO SE CONECTAN LOS DOS. Hay una red externa —`logmetal`— a la que se suman
+# los dos proyectos. El cotizador le habla a Odoo por `http://odoo:8069`, sin
+# salir a internet y sin publicar ningún puerto.
+#
+#   docker network create logmetal
+#
+# LO QUE NO SE COMPARTE ES LA BASE. El Postgres de Odoo vive en la red
+# `interna` y no está en la red compartida, así que el cotizador no puede
+# alcanzarlo ni queriendo. Es a propósito: la integración se hace contra la API
+# de Odoo, que respeta sus reglas de negocio, sus permisos y sus asientos. Dos
+# aplicaciones escribiendo la misma base es la forma más rápida de romper un
+# ERP, y lo primero que se rompe es la contabilidad.
+#
+# NADA SE PUBLICA AL EXTERIOR. No hay sección `ports`. Lo único que sale es el
+# túnel de Cloudflare, que abre una conexión saliente: no hay puerto abierto en
+# el servidor ni regla de firewall que mantener.
+
+name: logmetal-erp
+
+services:
+  odoo:
+    # La versión es una línea del .env a propósito. CONFIRMALA ANTES DE CARGAR
+    # DATOS REALES: lo que decide cuál usar no es Odoo sino la localización
+    # argentina, porque los módulos de ARCA para Community los mantiene la
+    # comunidad y no todas las versiones están igual de cubiertas.
+    image: odoo:${ODOO_VERSION:-18.0}
+    container_name: logmetal_odoo
+    restart: unless-stopped
+    networks:
+      - interna
+      - logmetal
+    environment:
+      # Conexión a la base: las lee el entrypoint de la imagen oficial.
+      - HOST=odoo-db
+      - PORT=5432
+      - USER=odoo
+      - PASSWORD=${ODOO_DB_PASSWORD:?definir ODOO_DB_PASSWORD en .env}
+      # Y estas las usa nuestro arranque para escribir la configuración.
+      - ODOO_MASTER_PASSWORD=${ODOO_MASTER_PASSWORD:?definir ODOO_MASTER_PASSWORD en .env}
+      - ODOO_WORKERS=${ODOO_WORKERS:-2}
+      - ODOO_LIST_DB=${ODOO_LIST_DB:-False}
+      - ODOO_LIMIT_TIME_REAL=${ODOO_LIMIT_TIME_REAL:-1200}
+    volumes:
+      # Filestore y sesiones. Acá viven los adjuntos: los PDF de las facturas,
+      # los planos, las fotos. Perder este volumen es perder los documentos
+      # aunque la base esté intacta.
+      - odoo-datos:/var/lib/odoo
+      # Módulos que no vienen con Odoo: acá va la localización argentina.
+      - ./addons:/mnt/extra-addons:ro
+      - ./scripts/arranque.sh:/usr/local/bin/arranque.sh:ro
+    entrypoint: ["sh", "/usr/local/bin/arranque.sh"]
+    depends_on:
+      odoo-db:
+        condition: service_healthy
+
+  odoo-db:
+    image: postgres:16-alpine
+    container_name: logmetal_odoo_db
+    restart: unless-stopped
+    # Sólo en la red interna: ni el cotizador ni el túnel la ven.
+    networks:
+      - interna
+    environment:
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=${ODOO_DB_PASSWORD:?definir ODOO_DB_PASSWORD en .env}
+      # Odoo crea y borra bases por sí mismo, así que necesita permiso sobre el
+      # cluster y no sobre una base puntual. `postgres` queda como la base de
+      # mantenimiento a la que se conecta para hacerlo.
+      - POSTGRES_DB=postgres
+    volumes:
+      - odoo-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # El acceso público. Abre una conexión saliente hacia Cloudflare y sirve
+  # erp.logmetal.com.ar por ahí, sin exponer un puerto del servidor.
+  #
+  # Las reglas de ruteo están en cloudflared/config.yml, versionadas con el
+  # resto: quién entra y a dónde va es parte del código, no una pantalla que
+  # alguien tocó una vez y nadie recuerda.
+  cloudflared:
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    container_name: logmetal_cloudflared
+    restart: unless-stopped
+    networks:
+      - interna
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
+    depends_on:
+      - odoo
+
+  # Backup diario de la base Y del filestore. Los dos: un dump sin filestore
+  # restaura un Odoo donde cada adjunto da error 404.
+  backup:
+    image: postgres:16-alpine
+    container_name: logmetal_odoo_backup
+    restart: unless-stopped
+    networks:
+      - interna
+    environment:
+      - PGHOST=odoo-db
+      - PGUSER=odoo
+      - PGPASSWORD=${ODOO_DB_PASSWORD:?definir ODOO_DB_PASSWORD en .env}
+      - ODOO_DB=${ODOO_DB:-logmetal}
+      - BACKUP_RETENCION_DIAS=${BACKUP_RETENCION_DIAS:-14}
+      - BACKUP_CADA_SEGUNDOS=${BACKUP_CADA_SEGUNDOS:-86400}
+      - BACKUP_REMOTO=${BACKUP_REMOTO:-}
+    env_file:
+      - .env
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      # Sólo lectura: el backup mira el filestore, no lo toca.
+      - odoo-datos:/var/lib/odoo:ro
+    entrypoint: ["sh", "/usr/local/bin/backup.sh"]
+    depends_on:
+      odoo-db:
+        condition: service_healthy
+
+networks:
+  # Privada de este stack: Odoo, su base, el túnel y el backup.
+  interna:
+  # Compartida con el cotizador. Se crea a mano una sola vez:
+  #   docker network create logmetal
+  logmetal:
+    external: true
+
+volumes:
+  odoo-datos:
+  odoo-pgdata:

@@ -1,0 +1,53 @@
+# Túnel de Cloudflare para erp.logmetal.com.ar
+#
+# Copiar a config.yml y completar el UUID del túnel. El archivo real queda
+# fuera de git junto con las credenciales.
+#
+#   cp cloudflared/config.yml.example cloudflared/config.yml
+#
+# POR QUÉ UN TÚNEL Y NO UN PUERTO ABIERTO. El contenedor abre una conexión
+# SALIENTE hacia Cloudflare y el tráfico entra por ahí. En el servidor no hay
+# ningún puerto escuchando desde internet, no hay regla de firewall que
+# mantener y no hace falta IP fija. El certificado TLS lo pone Cloudflare.
+#
+# POR QUÉ LAS REGLAS ESTÁN ACÁ Y NO EN EL PANEL. Un túnel también se puede
+# administrar desde el panel de Cloudflare con un token. Funciona, pero
+# entonces el ruteo vive en una pantalla que alguien configuró una vez: no se
+# revisa, no se versiona y no viaja con el proyecto. Acá se ve en el diff.
+
+tunnel: PONER_EL_UUID_DEL_TUNEL
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # EL WEBSOCKET VA A OTRO PUERTO, y esto es lo que se olvida siempre.
+  #
+  # Con varios workers, Odoo atiende las peticiones normales en el 8069 pero
+  # levanta un proceso aparte en el 8072 para las conexiones largas: los avisos
+  # en vivo, la barra de progreso de un import, el chat. Si todo se rutea al
+  # 8069, Odoo "anda" —y por eso el error pasa la prueba inicial— pero las
+  # notificaciones nunca llegan y cada pantalla abierta deja una petición
+  # colgada hasta agotar los workers. La nave se entera cuando el ERP se
+  # vuelve lento a media mañana.
+  - hostname: erp.logmetal.com.ar
+    path: ^/websocket
+    service: http://odoo:8072
+
+  # Odoo cambió el nombre de este canal entre versiones. Dejar las dos rutas
+  # no cuesta nada y evita que un cambio de versión rompa los avisos en vivo.
+  - hostname: erp.logmetal.com.ar
+    path: ^/longpolling
+    service: http://odoo:8072
+
+  # Todo lo demás, a Odoo.
+  - hostname: erp.logmetal.com.ar
+    service: http://odoo:8069
+    originRequest:
+      # Un informe pesado o la validación de un remito con cien renglones
+      # tardan más que una página web común.
+      connectTimeout: 30s
+      # Subir un plano o un PDF grande en partes: algunos orígenes se
+      # atragantan, Odoo no.
+      disableChunkedEncoding: false
+
+  # Regla final obligatoria: lo que no coincide con nada, no entra.
+  - service: http_status:404

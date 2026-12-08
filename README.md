@@ -13,6 +13,22 @@ datos fiscales, sus usuarios y sus proyectos (ver
 - **Drizzle ORM** — esquema tipado en `src/db/schema.ts`, migraciones SQL en `drizzle/`
 - **Auth propia** — sesiones en DB + cookie httpOnly (`src/lib/auth.ts`), roles `admin` / `comercial` / `cliente` por empresa, más la marca `superadmin` para administrar la plataforma
 - **OpenAI** — transcripción de audios (Whisper) y extracción de variables (GPT-4o)
+- **`erp/`** — stack de Odoo Community, proyecto compose **aparte** (ver [erp/README.md](erp/README.md))
+
+### El cotizador y el ERP
+
+Son dos proyectos compose distintos unidos por una red de Docker llamada
+`logmetal`, que se crea una sola vez con `docker network create logmetal`. El
+cotizador le habla a Odoo por `http://odoo:8069`, sin salir a internet.
+
+El reparto es: **Odoo es dueño de lo que es registro** —stock, compras,
+facturación, asientos— y **el cotizador de lo que es ingeniería** —la
+cotización, el cálculo estructural, la memoria, el despiece—. Un número, un
+dueño. La base de Odoo no está en la red compartida: la integración se hace
+contra su API, nunca contra sus tablas.
+
+Si todavía no levantaste el ERP, comentá las líneas de `logmetal` en
+`docker-compose.yml`: el cotizador anda igual sin él.
 
 ## Correr en producción
 
