@@ -1,0 +1,89 @@
+# Integración con Odoo
+
+Tres archivos, y cada uno resuelve una cosa distinta.
+
+| | Qué es |
+|---|---|
+| `cliente.ts` | El **teléfono**. Cómo se le habla a Odoo: transporte, credenciales, errores, reintentos. |
+| `mapeo.ts` | El **diccionario**. Cómo se llama en Odoo cada cosa nuestra, y cuál de los dos sistemas manda sobre ella. |
+| `catalogo.ts` | El **primer uso**. Leer el maestro de artículos y el stock real. |
+
+## Por qué un cliente y no llamadas sueltas
+
+El cotizador no toca la base de Odoo. No está siquiera en la misma red de
+Docker: la base de Odoo vive en una red a la que el cotizador no llega.
+
+Es a propósito. Pedirle a Odoo que descuente stock por su API no es lo mismo
+que escribirle un número en una tabla: lo primero deja un movimiento con su
+fecha, su responsable y su contrapartida contable; lo segundo deja un
+descuadre que aparece meses después en un inventario.
+
+Tener un solo lugar por donde pasan todas las llamadas también concentra tres
+cosas que si no se repiten mal en cada punto de contacto:
+
+**Odoo responde 200 cuando falla.** Un error de permisos, una regla de negocio
+que rechaza, un campo que no existe: todo vuelve con código HTTP 200 y el
+error adentro del cuerpo. Un cliente que mira el código de estado concluye que
+salió bien y sigue adelante con datos que nunca se guardaron.
+
+**Las credenciales malas no dan error, dan `false`.** Sin contemplarlo, el
+código sigue trabajando con un usuario falso y recién falla más adelante, con
+un mensaje que no tiene nada que ver.
+
+**Reintentar no siempre es inofensivo.** Se reintenta sólo lo que no cambia
+nada. Si se corta la red después de que Odoo creó la orden de compra pero
+antes de que llegue la respuesta, el reintento crea una segunda: el faltante
+duplicado se descubre cuando llega el camión con el doble del acero.
+
+## Por qué JSON-RPC y no la API nueva
+
+Odoo 19 estrenó una API JSON-2 con claves bearer y deprecó ésta. Pero el stack
+arranca en Odoo 18, donde JSON-2 todavía no existe, y JSON-RPC funciona en las
+dos. Además viaja sobre `fetch`, sin dependencias nuevas.
+
+Cuando pasen a 19 y haya que migrar, el único archivo que se toca es
+`cliente.ts`: el resto llama a `llamar()` y no sabe cómo viajan los bytes.
+
+## El mapeo: lo que importa no es la traducción, es quién manda
+
+Para cada dato hay un sistema dueño y otro que lo mira:
+
+- **Odoo manda** sobre el stock, las compras, las recepciones, los remitos y la
+  facturación. Es lo que es registro.
+- **El cotizador manda** sobre la cotización, el cálculo estructural, la
+  memoria y el despiece. Es lo que es ingeniería.
+
+Un dato con dos dueños no es un dato: son dos datos que van a diferir, y el
+día que difieren nadie sabe cuál creer.
+
+El mapa está declarado como dato y no escrito en comentarios, así que se puede
+recorrer, imprimir y verificar contra la instancia real.
+
+## Las referencias externas
+
+Crear en Odoo no es idempotente: dos llamadas crean dos registros. Cada cosa
+que el cotizador crea lleva una referencia externa con su UUID
+(`cotizador.proyecto_a1b2...`), así que antes de crear se pregunta si ya
+existe. Odoo las muestra en su interfaz con el modo desarrollador activo, y
+entonces queda visible de dónde salió cada registro.
+
+## La cantidad que se mira es la libre
+
+Odoo lleva dos: `qty_available` es lo que hay físicamente en el depósito, y
+`free_qty` es eso menos lo ya reservado para otras órdenes. Para decidir si
+una obra puede arrancar, la existencia miente: ese acero está en el estante,
+pero está prometido. Decidir con ella es el camino a dos obras contando con
+las mismas doce barras.
+
+## Probarlo
+
+```bash
+npm run odoo-probar
+```
+
+Los tests de acá corren contra un Odoo simulado: cubren el comportamiento del
+código nuestro —que autentique, que reconozca los errores, que no reintente
+una escritura, que pagine— pero **no pueden probar que el contrato sea el
+correcto**, porque el simulado está escrito con las mismas suposiciones que el
+cliente. Eso lo prueba `odoo-probar` contra la instancia real, y es el primer
+comando a correr el día que el ERP esté levantado.
