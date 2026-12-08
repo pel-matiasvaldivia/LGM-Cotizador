@@ -70,3 +70,23 @@ Sobre el maestro de obra metálica de LOG METAL (474 artículos, noviembre 2026)
 - Lo que no está en estos catálogos no está acá. El caso típico es el
   `TUBO REDONDO TUBING 2 7/8 (9.577 KG/M)`, que es tubería de pozo petrolero
   reutilizada y se rige por la norma API, no por el catálogo de Ternium.
+
+## rubros-flexxus.json
+
+El árbol de rubros y subrubros **de presupuestación** del ERP viejo, sacado de
+la hoja CONSOLIDADO de `datos/Estructura FLEXXUS rubros y subrubros.xlsx`.
+
+Ojo con no confundirlo con los rubros del maestro de artículos, que son otra
+taxonomía: el maestro usa 71 rubros propios —ELABORADO, CONJUNTOS, OBRA
+METALICA, ELECTRICIDAD…— y es ésa, no ésta, la que el importador convierte en
+categorías de producto de Odoo. Éste describe cómo se abre un presupuesto por
+capítulos de obra.
+
+310 pares rubro/subrubro, **y 220 de ellos están bajo rubros que el propio
+Flexxus marca "NO USAR"**. Por eso cada par lleva una bandera `vigente`:
+migrar el árbol entero a un sistema nuevo sería mudar la mudanza. Quedan 90
+subrubros vigentes en 29 rubros.
+
+Dos de esos 29 son rastros de la misma limpieza a medias: `05. ESTRUCTURA
+METALICA` y `23. ESTRUCTURA METÁLICA` son el mismo concepto escrito dos
+veces, una con acento. Antes de cargar artículos conviene decidir cuál queda.

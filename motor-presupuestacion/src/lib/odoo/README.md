@@ -87,3 +87,81 @@ una escritura, que pagine— pero **no pueden probar que el contrato sea el
 correcto**, porque el simulado está escrito con las mismas suposiciones que el
 cliente. Eso lo prueba `odoo-probar` contra la instancia real, y es el primer
 comando a correr el día que el ERP esté levantado.
+
+### En el servidor, sin instalar nada
+
+`npm run odoo-probar` necesita las dependencias instaladas y Node 20 o más.
+En un servidor eso puede ser media hora de pelea que no hace falta dar: hay
+una versión sin dependencias, Node pelado contra la misma API, que corre
+dentro del contenedor del cotizador —ya está en la red compartida y ya tiene
+las variables cargadas—.
+
+```bash
+docker compose cp scripts/odoo-probar.mjs app:/tmp/probar.mjs
+docker compose exec app node /tmp/probar.mjs
+```
+
+Está en `scripts/odoo-probar.mjs`, en la raíz del repositorio. Prueba la
+instalación, no el código nuestro: **si ésa pasa y el cotizador igual falla,
+el problema está en este cliente; si falla, está afuera** y no tiene sentido
+mirar el código. Por eso conviene correrla primero.
+
+Nota para las dos: los permisos se comprueban contando registros, no con
+`check_access_rights`. Ese método cambió de nombre entre versiones de Odoo
+—en 19 ya no está—, así que preguntar con él devuelve un error que parece de
+permisos y no lo es.
+
+## Migrar el maestro de artículos
+
+`scripts/odoo-importar-maestro.mjs`, también sin dependencias y también para
+correr dentro del contenedor. Toma la exportación del ERP viejo y la lleva a
+`product.template`.
+
+```bash
+docker compose cp scripts/odoo-importar-maestro.mjs app:/tmp/importar.mjs
+docker compose cp Listado.XLS app:/tmp/maestro.xls
+docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.xls
+docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.xls --aplicar
+```
+
+Lee tanto el CSV que ya consume `cruzar-maestro.mjs` —Windows-1252, celdas
+como fórmula de Excel— como el `.XLS` que exporta Flexxus, que es un Excel
+4.0 (BIFF4) crudo. Reconoce cuál es por el contenido, no por la extensión.
+
+**El .XLS de Flexxus no hay que convertirlo con LibreOffice.** Su lector de
+BIFF4 arruina el texto en silencio: duplica cada "L" y envuelve cada celda,
+así que "LOG METAL" sale "LLOG METALL" y "ÁNGULO" sale "ÁNGULLO". Parece
+texto, importa sin errores, y el maestro queda mal escrito entero. El
+importador lee el BIFF directo, que además es trivial porque Flexxus escribe
+todas las celdas como texto.
+
+El listado viene **paginado**, con el encabezado y un pie repetidos en cada
+página. Sin filtrarlos, cada página aporta un artículo de código "Código" y
+otro con la fecha de emisión. El importador los descarta y dice cuántos.
+
+**Sin `--aplicar` no escribe nada** y dice qué haría: qué columnas reconoció,
+cuántos artículos vienen sin código o repetidos, qué unidades no tienen
+equivalencia, y cuántos crearía y actualizaría.
+
+**Es idempotente**, y eso es lo que lo hace útil más de una vez. La llave es
+el código interno: crea lo que falta, actualiza sólo los campos que
+cambiaron y no toca el resto. Se puede correr contra una base de prueba,
+mirar los desvíos, corregir el maestro viejo y repetir; y el día que alguien
+cargue artículos nuevos en el sistema que siga vivo, vuelve a correrse sin
+duplicar nada. El asistente de importación de Odoo, subido dos veces,
+duplica el maestro entero.
+
+Las columnas se detectan por sinónimos y **se imprime el mapeo encontrado**,
+porque los nombres del ERP viejo no están garantizados. Si alguno sale mal se
+corrige con `--col costo="ULTIMO COSTO"` sin tocar el script.
+
+Lo que no se trae por defecto: los costos (`--con-costos`) y las existencias
+(`--con-stock`). Las existencias escriben un ajuste de inventario con fecha
+de hoy, y a partir de ahí cualquier diferencia contra el conteo físico queda
+como un faltante de la empresa y no como un dato que vino del sistema viejo.
+Lo habitual es contar, no migrar.
+
+**Antes de migrar, limpiar.** `scripts/catalogos/cruzar-maestro.mjs` lista los
+artículos cuyo peso declarado en el nombre no coincide con el catálogo del
+proveedor; eran 16. Un dato malo migrado a un sistema nuevo queda legitimado:
+después nadie se acuerda de dónde salió.
