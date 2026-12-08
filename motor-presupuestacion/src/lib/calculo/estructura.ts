@@ -88,10 +88,33 @@ export interface OpcionesCalculo {
  * Es la decisión de proyecto que la empresa ya tiene tomada: la alveolar se
  * resuelve con perfilería liviana y la de alma llena con laminados pesados.
  * El motor no la discute, la respeta.
+ *
+ * SÓLO LO QUE LA EMPRESA COMPRA. Acá estaban IPE, IPB (HEB) e IPBl (HEA), y
+ * se sacaron al cruzar el catálogo contra el maestro de artículos real: de
+ * esas tres familias, 54 secciones en total, el maestro no tiene NI UNA.
+ *
+ * Dejarlas era peor que no tenerlas. El motor elige la sección más liviana
+ * que verifica, así que tarde o temprano elige un HEB —que para la misma
+ * resistencia pesa menos que el W equivalente—, el despiece sale impecable y
+ * en compras no se puede emitir la orden. Ahí alguien reemplaza a ojo por "lo
+ * más parecido", que es exactamente la decisión que el cálculo acababa de
+ * tomar con criterio, y el peso, el costo y la verificación dejan de
+ * corresponderse con lo que se cotizó.
+ *
+ * No desaparecen: siguen en el catálogo y se piden por `familiasPortico`, que
+ * viaja en la opción de cálculo y en la API. La diferencia es que ahora
+ * usarlas es una decisión de alguien, con la compra en la cabeza, y no el
+ * resultado por defecto de una tabla.
+ *
+ * Revisar esta lista cuando cambie lo que la empresa compra. El cruce lo
+ * dice: scripts/odoo-cruzar-perfiles.mjs.
  */
 export const FAMILIAS_POR_TIPOLOGIA: Record<string, string[]> = {
-  ALVEOLAR: ['Perfil C', 'Perfil W', 'IPE'],
-  ALMA_LLENA: ['Perfil W', 'IPB (HEB)', 'IPBl (HEA)', 'IPN'],
+  ALVEOLAR: ['Perfil C', 'Perfil W'],
+  // IPN queda, pero con una advertencia: el maestro tiene 2 de sus 18
+  // medidas —el 280 y el 360—, así que el motor igual puede elegir una que
+  // no se compra. Conviene decidirlo mirando qué se usa de verdad.
+  ALMA_LLENA: ['Perfil W', 'IPN'],
   RETICULADA: ['Ángulo alas iguales', 'Perfil C', 'Tubo cuadrado estructural'],
 }
 
