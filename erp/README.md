@@ -1,0 +1,180 @@
+# ERP — Odoo Community
+
+Stack de Odoo para LOG METAL, en `erp.logmetal.com.ar`.
+
+Es un **proyecto compose aparte** del cotizador: se levanta, se actualiza y se
+reinicia por su cuenta. Lo único que comparten es una red de Docker con
+nombre. Puede moverse a su propio repositorio tal como está.
+
+```
+erp/
+├── docker-compose.yml     Odoo · su Postgres · el túnel · el backup
+├── .env                   secretos y versión (no va a git)
+├── addons/                módulos externos: la localización argentina
+├── cloudflared/           reglas de acceso público
+├── backups/               copias locales
+└── scripts/
+    ├── arranque.sh        arma la configuración de Odoo desde el .env
+    ├── traer-addons.sh    clona los módulos externos en su commit fijo
+    ├── backup.sh          base + filestore, verificado, con copia remota
+    └── restaurar.sh       vuelta atrás
+```
+
+## Cómo se conecta con el cotizador
+
+Hay una red de Docker llamada `logmetal` a la que se suman los dos proyectos.
+El cotizador le habla a Odoo por `http://odoo:8069`, sin salir a internet.
+
+**La base de Odoo no está en esa red.** El cotizador no puede alcanzarla ni
+queriendo: la integración se hace contra la API de Odoo, que respeta sus
+permisos, sus reglas y sus asientos. Dos aplicaciones escribiendo la misma
+base es la forma más rápida de romper un ERP, y lo primero que se rompe es la
+contabilidad.
+
+```
+┌─ proyecto: cotizador ──────┐   ┌─ proyecto: logmetal-erp ──────────────┐
+│  app ──────┐               │   │   ┌──── odoo ──── odoo-db             │
+│            │  db  backup   │   │   │       │        (aislada)          │
+└────────────┼───────────────┘   │   │  cloudflared ──→ Cloudflare       │
+             │                   └───┼───────────────────────────────────┘
+             └─── red «logmetal» ────┘
+```
+
+## Puesta en marcha
+
+### 1. La red compartida
+
+Una sola vez, en el servidor:
+
+```bash
+docker network create logmetal
+```
+
+Es externa a los dos proyectos a propósito: así reiniciar uno no deja al otro
+sin red.
+
+### 2. Los secretos
+
+```bash
+cd erp
+cp .env.example .env
+```
+
+Completar `ODOO_DB_PASSWORD` y `ODOO_MASTER_PASSWORD` (`openssl rand -base64 24`).
+
+La maestra no es la del usuario admin: es la del servidor, y con ella se
+pueden crear, duplicar y **borrar bases enteras** desde el navegador.
+
+> Evitá el carácter `%` en la contraseña maestra: Odoo lee su configuración
+> con un parser que lo interpreta como escape y arranca con un error poco
+> claro.
+
+### 3. El túnel
+
+El acceso entra por Cloudflare. El contenedor abre una conexión **saliente**:
+no hay puerto abierto en el servidor, no hay regla de firewall que mantener y
+no hace falta IP fija.
+
+```bash
+cloudflared tunnel login
+cloudflared tunnel create logmetal-erp
+# deja un <UUID>.json: copiarlo acá
+cp ~/.cloudflared/<UUID>.json cloudflared/credentials.json
+
+cp cloudflared/config.yml.example cloudflared/config.yml
+# poner el UUID en la primera línea
+
+cloudflared tunnel route dns logmetal-erp erp.logmetal.com.ar
+```
+
+Las reglas de ruteo quedan en `cloudflared/config.yml`, versionadas. Un túnel
+también se administra desde el panel con un token, pero entonces el ruteo vive
+en una pantalla que alguien configuró una vez: no se revisa y no viaja con el
+proyecto.
+
+**Lo que esa configuración resuelve y es fácil olvidar:** con varios workers,
+Odoo atiende las peticiones normales en el 8069 y levanta un proceso aparte en
+el **8072** para las conexiones largas —avisos en vivo, barras de progreso—.
+Si todo va al 8069, Odoo *parece* andar: pasa la prueba del primer día, las
+notificaciones nunca llegan, y cada pantalla abierta deja una petición colgada
+hasta agotar los workers. El ERP se pone lento a media mañana y nadie sabe por
+qué.
+
+### 4. Los módulos de la localización
+
+```bash
+cp addons/fuentes.txt.example addons/fuentes.txt   # completar con el partner
+./scripts/traer-addons.sh
+```
+
+Leer `addons/fuentes.txt.example` antes: **la emisión electrónica contra ARCA
+no viene con Community** y cuál módulo usar es una decisión del contador y del
+partner, no de infraestructura.
+
+### 5. Levantar y crear la base
+
+```bash
+docker compose up -d
+docker compose run --rm odoo odoo -d logmetal -i base --stop-after-init --without-demo=all
+docker compose restart odoo
+```
+
+`--without-demo=all` importa: los datos de demostración de Odoo son clientes,
+productos y facturas de mentira, y sacarlos después de que el sistema está en
+uso no es práctico.
+
+Queda en `https://erp.logmetal.com.ar`.
+
+## Operación
+
+```bash
+docker compose logs -f odoo          # qué está pasando
+docker compose restart odoo          # después de tocar el .env o los addons
+docker compose pull && docker compose up -d   # actualizar
+```
+
+### Actualizar un módulo después de traer cambios
+
+```bash
+./scripts/traer-addons.sh
+docker compose run --rm odoo odoo -d logmetal -u l10n_ar --stop-after-init
+docker compose restart odoo
+```
+
+### Backups
+
+Corren solos, una vez por día: **la base y el filestore**, los dos.
+
+Odoo guarda los datos en Postgres pero los archivos en disco. Un backup que
+sólo dumpea la base restaura un Odoo entero donde cada adjunto da error, y
+como la base vuelve bien, el problema se descubre el día que alguien busca una
+factura vieja.
+
+Sin `BACKUP_REMOTO` la copia queda en el mismo servidor que la base: si se
+pierde la máquina se pierden las dos. El log lo avisa en cada corrida.
+
+```bash
+./scripts/restaurar.sh ./backups/odoo_logmetal_20261208_0300.sql.gz
+```
+
+**Probá la restauración antes de necesitarla**, en una base de prueba. Un
+backup que nunca se restauró es una suposición.
+
+## Antes de cargar datos reales
+
+**Confirmar la versión.** `ODOO_VERSION` en el `.env` es una línea hoy y un
+proyecto el día que haya datos fiscales adentro. Lo que decide cuál usar no es
+Odoo sino la localización argentina: los módulos de ARCA para Community los
+mantiene la comunidad y a diciembre de 2026 siguen siendo pull requests
+abiertos en la OCA tanto para 18 como para 19. Hay alternativas mantenidas
+fuera de la OCA. Esa elección la hace quien se hace cargo de que la empresa
+pueda facturar.
+
+**Limpiar el maestro de artículos antes de migrarlo.** Hay 16 artículos con el
+peso mal cargado, detectados al cruzar el maestro contra los catálogos de los
+proveedores (`scripts/catalogos/cruzar-maestro.mjs` en el cotizador). Migrar
+un dato malo a un sistema nuevo lo legitima: después nadie se acuerda de dónde
+salió.
+
+**Cerrar el administrador de bases.** `ODOO_LIST_DB=False` en el `.env` una vez
+creada la base. En un dominio público es el botón de borrar todo.

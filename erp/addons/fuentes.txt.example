@@ -1,0 +1,47 @@
+# Módulos externos de Odoo. Formato:
+#
+#   <carpeta>  <url del repositorio>  <rama o commit>
+#
+# Siempre con un COMMIT FIJO, no una rama: estos módulos emiten comprobantes
+# fiscales y no deben cambiar porque sí entre dos arranques del servidor.
+#
+# ─────────────────────────────────────────────────────────────────────
+# LA LOCALIZACIÓN ARGENTINA EN COMMUNITY HAY QUE ELEGIRLA, NO COPIARLA
+# ─────────────────────────────────────────────────────────────────────
+#
+# Odoo Community trae `l10n_ar`, que es el plan de cuentas, los tipos de
+# documento y las alícuotas. NO trae la emisión electrónica contra ARCA: el
+# módulo oficial que hace eso, `l10n_ar_edi`, es de Enterprise.
+#
+# Para Community hay varios caminos y ninguno es obviamente el correcto a
+# diciembre de 2026. En la OCA los módulos de ARCA siguen siendo pull requests
+# abiertos, tanto en 18.0 como en 19.0:
+#
+#   https://github.com/OCA/l10n-argentina/pull/91   (19.0, l10n_ar_arca_edi)
+#   https://github.com/OCA/l10n-argentina/pull/96   (18.0, l10n_ar_arca_ws)
+#   https://github.com/OCA/l10n-argentina/pull/98   (18.0, l10n_ar_arca_edi)
+#
+# Y hay implementaciones mantenidas fuera de la OCA, con distinto grado de uso
+# en producción: ingadhoc/odoo-argentina, codize-app/odoo-argentina,
+# trixocom/odoo-argentina-trx-ce, leonobitech/l10n_ar_arca_edi.
+#
+# ESTA ELECCIÓN NO ES DE INFRAESTRUCTURA. La hace quien se hace cargo de que
+# la empresa pueda facturar: contador y partner de implementación. Lo que este
+# archivo aporta es que quede escrita, fijada a un commit y en el historial.
+#
+# Antes de poner un repositorio acá, verificar tres cosas:
+#   1. que tenga rama para la ODOO_VERSION del .env,
+#   2. que emita contra los web services que la empresa usa (WSFEv1 para
+#      comprobantes del país; WSFEX si exportan),
+#   3. que alguien lo esté usando en producción hoy, no que compile.
+#
+# ─────────────────────────────────────────────────────────────────────
+# Ejemplos. Descomentar y completar el commit real, no la rama.
+#
+# l10n-argentina        https://github.com/OCA/l10n-argentina.git          <commit>
+# odoo-argentina        https://github.com/ingadhoc/odoo-argentina.git     <commit>
+#
+# Utilidades de la OCA que casi siempre hacen falta como dependencia:
+#
+# server-tools          https://github.com/OCA/server-tools.git            <commit>
+# account-financial-tools  https://github.com/OCA/account-financial-tools.git  <commit>

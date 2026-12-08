@@ -35,6 +35,18 @@ services:
       # Config de marca completa fuera del repo (opcional): descomentar y
       # además definir BRAND_CONFIG_FILE=/app/config/tenant/marca.json en .env.
       # - ./marca.json:/app/config/tenant/marca.json:ro
+    networks:
+      # La suya, donde está su base.
+      - default
+      # Y la compartida con el ERP, para hablarle a Odoo por `http://odoo:8069`
+      # sin salir a internet. El stack del ERP vive en erp/ y es un proyecto
+      # compose aparte. La red se crea una sola vez, a mano:
+      #
+      #   docker network create logmetal
+      #
+      # Si el ERP todavía no está, comentá estas dos líneas y la de `logmetal`
+      # al final del archivo: el cotizador funciona igual sin él.
+      - logmetal
     depends_on:
       db:
         condition: service_healthy
@@ -81,6 +93,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+networks:
+  # Privada de este stack: la app y su base.
+  default:
+  # Compartida con el ERP (erp/docker-compose.yml). Es externa a propósito:
+  # ninguno de los dos proyectos la crea ni la borra al levantarse, así que
+  # reiniciar uno no deja al otro sin red.
+  #
+  # Notar que la base de Odoo NO está acá: el cotizador le habla a la API de
+  # Odoo, nunca a su base. Dos aplicaciones escribiendo la misma base es la
+  # forma más rápida de romper la contabilidad de un ERP.
+  logmetal:
+    external: true
 
 volumes:
   pgdata:
