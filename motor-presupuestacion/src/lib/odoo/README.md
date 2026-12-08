@@ -111,6 +111,44 @@ Nota para las dos: los permisos se comprueban contando registros, no con
 —en 19 ya no está—, así que preguntar con él devuelve un error que parece de
 permisos y no lo es.
 
+## ¿El acero que el cálculo elige se puede comprar?
+
+`scripts/odoo-cruzar-perfiles.mjs`, sin dependencias, en el contenedor.
+
+```bash
+docker compose cp scripts/odoo-cruzar-perfiles.mjs app:/tmp/cruzar.mjs
+docker compose exec app node /tmp/cruzar.mjs
+docker compose exec app node /tmp/cruzar.mjs --salida /tmp/cobertura.csv
+```
+
+El motor elige la sección más liviana que verifica, de 566. El maestro tiene
+las que la empresa compra de verdad, que son muchas menos. Cuando el cálculo
+elige una que no está, el despiece queda impecable y la orden de compra no se
+puede emitir: alguien en compras reemplaza a ojo por «lo más parecido», que
+es exactamente la decisión que el cálculo acababa de tomar con criterio.
+
+Las dos listas nombran lo mismo de maneras distintas —el catálogo dice
+`Perfil C 140x60x20 x 3.2 mm` y el maestro `PERFIL C GALVANIZADO 140 X 60 X
+20 X 3.2 (7.44 KG/M)`—, así que de cada lado se arma la misma llave, familia
+más medidas, y se comparan las llaves. Tres cosas que esa traducción tiene
+que saber, y que costaron sangre:
+
+- **En el perfil W el peso ES la designación.** Un W150x13.5 se llama así por
+  sus 13,5 kg/m. Si se le borra el peso como a las demás familias queda
+  "PERFIL W 150X" y no se reconoce nada: 6 de 62 en lugar de 43.
+- **Los ángulos están en pulgadas de un lado y en milímetros del otro.** El
+  taller pide `ÁNGULO 5/8" X 1/8"`; Ternium publica `L 15.9x15.9x3.2`. Es el
+  mismo material.
+- **1/4" son 6,35 mm, que en binario es 6,3499…**, así que `toFixed(1)` da
+  6,3 y el ángulo no coincide. Medio micrón de error mandando a comprar algo
+  que ya está en el galpón.
+
+Por eso el informe separa **«no está»** de **«está con otro nombre»**: la
+acción es opuesta, una se resuelve comprando y la otra escribiendo.
+
+Que una sección falte no es un error del maestro: ninguna empresa compra las
+566. Lo que importa es la cobertura de las familias que se usan, no el total.
+
 ## Migrar el maestro de artículos
 
 `scripts/odoo-importar-maestro.mjs`, también sin dependencias y también para
