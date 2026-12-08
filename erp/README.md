@@ -106,7 +106,21 @@ cloudflared tunnel token logmetal-erp | base64 -d
 # → {"a":"<AccountTag>","t":"<TunnelID>","s":"<TunnelSecret>"}
 ```
 
-Permisos: `chmod 600 cloudflared/credentials.json`.
+**Permisos, que tienen una vuelta.** La imagen de cloudflared no corre como
+root: corre como un usuario sin privilegios. Un `chmod 600` a secas deja el
+archivo en manos de root y el contenedor arranca en bucle con `permission
+denied`, que parece un problema de credenciales y es un problema de dueño.
+
+Lo correcto es cambiarle el dueño y dejar el 600:
+
+```bash
+CF_UID=$(docker run --rm --entrypoint id cloudflare/cloudflared:latest -u)
+chown "$CF_UID:$CF_UID" cloudflared/credentials.json
+chmod 600 cloudflared/credentials.json
+```
+
+`chmod 644` también lo haría arrancar, pero deja la credencial del túnel
+legible para cualquier usuario del servidor.
 
 **Lo que esa configuración resuelve y es fácil olvidar:** con varios workers,
 Odoo atiende las peticiones normales en el 8069 y levanta un proceso aparte en
