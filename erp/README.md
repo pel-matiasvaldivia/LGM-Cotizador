@@ -155,6 +155,36 @@ uso no es práctico.
 
 Queda en `https://erp.logmetal.com.ar`.
 
+**Lo primero al entrar:** la base recién creada deja el usuario `admin` con
+contraseña `admin`. En un dominio público eso dura lo que tarda un escáner en
+encontrar un `/web/login` de Odoo. Cambiarla antes que nada, y recién después
+poner `ODOO_LIST_DB=False`.
+
+### 6. Las aplicaciones
+
+```bash
+./scripts/instalar-apps.sh --listar    # qué hay y qué falta, sin tocar nada
+./scripts/instalar-apps.sh
+```
+
+Instala Inventario, Fabricación, Compras, Ventas, CRM y Facturación —las seis
+que la integración necesita, una por cada modelo del mapa de objetos— más
+Proyecto, subcontratación y costos en destino, que sostienen el circuito
+completo. Con `--minimo` instala sólo las seis.
+
+Escribirlo en un script y no hacerlo a mano tiene dos razones que no son de
+comodidad: queda asentado cuáles son y por qué, y la próxima instalación —una
+base de prueba, un servidor nuevo— sale idéntica a ésta.
+
+**Lo que ningún script hace es configurar.** Los paquetes de industria que
+vende Odoo ("Odoo for Metal Fabricator" y parecidos) son estas mismas
+aplicaciones estándar más una configuración de ejemplo, y son de Enterprise.
+Las categorías de producto, los centros de trabajo y las etapas de obra se
+definen mirando cómo trabaja el taller.
+
+La localización argentina va aparte, con `--con-localizacion`, porque instala
+el plan de cuentas y eso no se deshace. Leer el aviso que muestra el script.
+
 ## Operación
 
 ```bash
