@@ -128,11 +128,13 @@ async function main() {
   const sinLectura: string[] = []
   for (const modelo of modelos) {
     try {
-      const puede = await odoo.llamar<boolean>(
-        modelo, 'check_access_rights', [], { operation: 'read', raise_exception: false },
-      )
-      if (puede) ok(`${modelo}: lectura`)
-      else { sinLectura.push(modelo); mal(`${modelo}: SIN permiso de lectura`) }
+      // Contando registros, y no con `check_access_rights`: ese método cambió
+      // de nombre entre versiones de Odoo —en 19 ya no está—, así que
+      // preguntar por los permisos con él devuelve un error que parece de
+      // permisos y no lo es. Contar prueba lo mismo, leyendo de verdad, y
+      // funciona en todas las versiones.
+      const n = await odoo.llamar<number>(modelo, 'search_count', [[]])
+      ok(`${modelo}: lectura (${n} registros)`)
     } catch (e) {
       // Un modelo que no existe suele ser una aplicación de Odoo sin instalar.
       sinLectura.push(modelo)

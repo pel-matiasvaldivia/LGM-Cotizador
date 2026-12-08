@@ -87,3 +87,26 @@ una escritura, que pagine— pero **no pueden probar que el contrato sea el
 correcto**, porque el simulado está escrito con las mismas suposiciones que el
 cliente. Eso lo prueba `odoo-probar` contra la instancia real, y es el primer
 comando a correr el día que el ERP esté levantado.
+
+### En el servidor, sin instalar nada
+
+`npm run odoo-probar` necesita las dependencias instaladas y Node 20 o más.
+En un servidor eso puede ser media hora de pelea que no hace falta dar: hay
+una versión sin dependencias, Node pelado contra la misma API, que corre
+dentro del contenedor del cotizador —ya está en la red compartida y ya tiene
+las variables cargadas—.
+
+```bash
+docker compose cp scripts/odoo-probar.mjs app:/tmp/probar.mjs
+docker compose exec app node /tmp/probar.mjs
+```
+
+Está en `scripts/odoo-probar.mjs`, en la raíz del repositorio. Prueba la
+instalación, no el código nuestro: **si ésa pasa y el cotizador igual falla,
+el problema está en este cliente; si falla, está afuera** y no tiene sentido
+mirar el código. Por eso conviene correrla primero.
+
+Nota para las dos: los permisos se comprueban contando registros, no con
+`check_access_rights`. Ese método cambió de nombre entre versiones de Odoo
+—en 19 ya no está—, así que preguntar con él devuelve un error que parece de
+permisos y no lo es.
