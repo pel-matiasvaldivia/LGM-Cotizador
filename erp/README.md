@@ -79,23 +79,48 @@ El acceso entra por ahí: el contenedor abre una conexión **saliente** hacia
 Cloudflare, así que no hay puerto abierto en el servidor, no hay regla de
 firewall que mantener y no hace falta IP fija.
 
-Lo único que falta en el servidor son los dos archivos de
-`cloudflared/`, que no van a git porque llevan el secreto del túnel:
+Las reglas de ruteo están en `cloudflared/config.yml`, **versionadas**: el
+UUID del túnel identifica pero no autoriza, así que no es un secreto. Un túnel
+también se administra desde el panel, pero entonces el ruteo vive en una
+pantalla que alguien configuró una vez: no se revisa, no se versiona y no
+viaja con el proyecto.
 
-- `config.yml` — las reglas de ruteo, con el UUID ya puesto
-- `credentials.json` — el secreto
+Lo único que hay que dejar a mano en cada servidor es
+`cloudflared/credentials.json`, que lleva el secreto del túnel y por eso no va
+a git. Sin él —o sin `config.yml`— el contenedor arranca en bucle con `open
+/etc/cloudflared/config.yml: no such file or directory` o un error de
+credenciales, y el ERP no se publica aunque Odoo esté perfecto.
 
-**Si los perdés**, no hace falta rehacer nada: el token del túnel se vuelve a
-sacar cuando haga falta.
+El archivo tiene esta forma, con los cuatro campos:
 
-```bash
-cloudflared tunnel token logmetal-erp
+```json
+{ "AccountTag": "...", "TunnelID": "3e2ae256-9a65-4648-be0a-b329097c74b1",
+  "TunnelName": "logmetal-erp", "TunnelSecret": "..." }
 ```
 
-Las reglas de ruteo quedan en `config.yml`, versionadas en el ejemplo. Un
-túnel también se administra desde el panel, pero entonces el ruteo vive en una
-pantalla que alguien configuró una vez: no se revisa y no viaja con el
-proyecto.
+**Si se pierde**, no hace falta rehacer el túnel: el token se vuelve a sacar y
+se convierte en credenciales.
+
+```bash
+cloudflared tunnel token logmetal-erp | base64 -d
+# → {"a":"<AccountTag>","t":"<TunnelID>","s":"<TunnelSecret>"}
+```
+
+**Permisos, que tienen una vuelta.** La imagen de cloudflared no corre como
+root: corre como un usuario sin privilegios. Un `chmod 600` a secas deja el
+archivo en manos de root y el contenedor arranca en bucle con `permission
+denied`, que parece un problema de credenciales y es un problema de dueño.
+
+Lo correcto es cambiarle el dueño y dejar el 600:
+
+```bash
+CF_UID=$(docker run --rm --entrypoint id cloudflare/cloudflared:latest -u)
+chown "$CF_UID:$CF_UID" cloudflared/credentials.json
+chmod 600 cloudflared/credentials.json
+```
+
+`chmod 644` también lo haría arrancar, pero deja la credencial del túnel
+legible para cualquier usuario del servidor.
 
 **Lo que esa configuración resuelve y es fácil olvidar:** con varios workers,
 Odoo atiende las peticiones normales en el 8069 y levanta un proceso aparte en
@@ -129,6 +154,36 @@ productos y facturas de mentira, y sacarlos después de que el sistema está en
 uso no es práctico.
 
 Queda en `https://erp.logmetal.com.ar`.
+
+**Lo primero al entrar:** la base recién creada deja el usuario `admin` con
+contraseña `admin`. En un dominio público eso dura lo que tarda un escáner en
+encontrar un `/web/login` de Odoo. Cambiarla antes que nada, y recién después
+poner `ODOO_LIST_DB=False`.
+
+### 6. Las aplicaciones
+
+```bash
+./scripts/instalar-apps.sh --listar    # qué hay y qué falta, sin tocar nada
+./scripts/instalar-apps.sh
+```
+
+Instala Inventario, Fabricación, Compras, Ventas, CRM y Facturación —las seis
+que la integración necesita, una por cada modelo del mapa de objetos— más
+Proyecto, subcontratación y costos en destino, que sostienen el circuito
+completo. Con `--minimo` instala sólo las seis.
+
+Escribirlo en un script y no hacerlo a mano tiene dos razones que no son de
+comodidad: queda asentado cuáles son y por qué, y la próxima instalación —una
+base de prueba, un servidor nuevo— sale idéntica a ésta.
+
+**Lo que ningún script hace es configurar.** Los paquetes de industria que
+vende Odoo ("Odoo for Metal Fabricator" y parecidos) son estas mismas
+aplicaciones estándar más una configuración de ejemplo, y son de Enterprise.
+Las categorías de producto, los centros de trabajo y las etapas de obra se
+definen mirando cómo trabaja el taller.
+
+La localización argentina va aparte, con `--con-localizacion`, porque instala
+el plan de cuentas y eso no se deshace. Leer el aviso que muestra el script.
 
 ## Operación
 

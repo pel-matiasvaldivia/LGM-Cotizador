@@ -1,12 +1,16 @@
 # Secretos y estado local: nada de esto va al repositorio.
 .env
 
-# Credenciales y configuración real del túnel. El UUID identifica el túnel y
-# el JSON lleva su secreto: con ese archivo cualquiera publica tráfico en
-# erp.logmetal.com.ar.
-cloudflared/config.yml
+# Credenciales del túnel. El JSON lleva el secreto: con ese archivo cualquiera
+# publica tráfico en erp.logmetal.com.ar. Nunca al repositorio.
 cloudflared/credentials.json
 cloudflared/*.json
+
+# config.yml SÍ se versiona. Lleva el UUID del túnel, que identifica pero no
+# autoriza: sin el secreto no sirve de nada. Tenerlo en git evita el problema
+# que ya pasó una vez —el contenedor del túnel arrancando en bucle con "open
+# /etc/cloudflared/config.yml: no such file or directory" porque el archivo
+# existía en una máquina y no en la otra— y deja el ruteo a la vista en el diff.
 
 # Copias locales.
 backups/
