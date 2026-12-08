@@ -185,6 +185,40 @@ definen mirando cómo trabaja el taller.
 La localización argentina va aparte, con `--con-localizacion`, porque instala
 el plan de cuentas y eso no se deshace. Leer el aviso que muestra el script.
 
+### 7. El idioma
+
+**Después de instalar las aplicaciones**, no antes: el cargador traduce lo que
+hay instalado en ese momento, así que al revés las aplicaciones nuevas quedan
+a medio traducir y hay que repetirlo.
+
+```bash
+docker compose run --rm odoo odoo -d logmetal --load-language=es_AR --stop-after-init
+docker compose restart odoo
+```
+
+**`es_AR` y no `es` a secas.** No es cuestión de modismos: el idioma arrastra
+el formato de fecha y el separador decimal. `es_AR` da `08/12/2026` y
+`1.234,56`; el español genérico puede dejar el punto como decimal, y eso en
+una lista de materiales con pesos y en una factura no es un detalle estético.
+
+Cargarlo no se lo asigna a nadie. Faltan tres cosas, en la interfaz:
+
+- **Cada usuario** elige el suyo en Mi perfil → Idioma.
+- **Cada cliente** tiene su propio campo *Idioma*, y es ése el que decide en
+  qué idioma sale **su** presupuesto y **su** factura, no el de quien
+  imprime. Al migrar el maestro de clientes, que vayan todos en `es_AR`.
+- **Ajustes → Traducciones → Idiomas**: dejar Español (AR) como el único
+  activo. Lo que no está activo no se ofrece a los que vengan después.
+
+Y en Ajustes → Usuarios y empresas → Empresas, dos que van con esto:
+
+- **Zona horaria** `America/Argentina/Buenos_Aires`. En UTC, cada hora que
+  registre el sistema —una orden de producción, un remito— aparece tres horas
+  corrida, y eso se discute después en el taller.
+- **Moneda** en pesos argentinos. Se fija al crear el plan de cuentas y
+  cambiarla con asientos adentro no es práctico: resolverlo ANTES de
+  `--con-localizacion`.
+
 ## Operación
 
 ```bash
