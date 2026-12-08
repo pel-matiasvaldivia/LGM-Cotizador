@@ -71,25 +71,30 @@ pueden crear, duplicar y **borrar bases enteras** desde el navegador.
 
 ### 3. El túnel
 
-El acceso entra por Cloudflare. El contenedor abre una conexión **saliente**:
-no hay puerto abierto en el servidor, no hay regla de firewall que mantener y
-no hace falta IP fija.
+**Ya está creado.** En la cuenta de Cloudflare existe el túnel `logmetal-erp`
+(`3e2ae256-9a65-4648-be0a-b329097c74b1`) y el DNS `erp.logmetal.com.ar` ya
+apunta a él, proxeado. No hay nada que crear.
+
+El acceso entra por ahí: el contenedor abre una conexión **saliente** hacia
+Cloudflare, así que no hay puerto abierto en el servidor, no hay regla de
+firewall que mantener y no hace falta IP fija.
+
+Lo único que falta en el servidor son los dos archivos de
+`cloudflared/`, que no van a git porque llevan el secreto del túnel:
+
+- `config.yml` — las reglas de ruteo, con el UUID ya puesto
+- `credentials.json` — el secreto
+
+**Si los perdés**, no hace falta rehacer nada: el token del túnel se vuelve a
+sacar cuando haga falta.
 
 ```bash
-cloudflared tunnel login
-cloudflared tunnel create logmetal-erp
-# deja un <UUID>.json: copiarlo acá
-cp ~/.cloudflared/<UUID>.json cloudflared/credentials.json
-
-cp cloudflared/config.yml.example cloudflared/config.yml
-# poner el UUID en la primera línea
-
-cloudflared tunnel route dns logmetal-erp erp.logmetal.com.ar
+cloudflared tunnel token logmetal-erp
 ```
 
-Las reglas de ruteo quedan en `cloudflared/config.yml`, versionadas. Un túnel
-también se administra desde el panel con un token, pero entonces el ruteo vive
-en una pantalla que alguien configuró una vez: no se revisa y no viaja con el
+Las reglas de ruteo quedan en `config.yml`, versionadas en el ejemplo. Un
+túnel también se administra desde el panel, pero entonces el ruteo vive en una
+pantalla que alguien configuró una vez: no se revisa y no viaja con el
 proyecto.
 
 **Lo que esa configuración resuelve y es fácil olvidar:** con varios workers,

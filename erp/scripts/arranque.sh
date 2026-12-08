@@ -56,5 +56,15 @@ FIN
 ODOO_RC="$CONF"
 export ODOO_RC
 
+# Un comando puntual se pasa así:
+#
+#   docker compose run --rm odoo odoo -d logmetal -i base --stop-after-init
+#
+# El primer "odoo" es el servicio del compose y el segundo es el comando, que
+# llega acá como argumento. Como más abajo lo agregamos nosotros, si no se
+# saca queda escrito dos veces y Odoo se cae con un error sobre un argumento
+# que nadie escribió.
+if [ "${1:-}" = "odoo" ]; then shift; fi
+
 echo "[arranque] Odoo con ${WORKERS} worker(s), administrador de bases: ${LIST_DB}"
 exec /entrypoint.sh odoo -c "$CONF" "$@"
