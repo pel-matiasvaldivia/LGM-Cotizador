@@ -200,9 +200,21 @@ async function main() {
   titulo('4. ¿Hay maestro de artículos?')
   try {
     const inicio = Date.now()
-    const articulos = await llamar('product.product', 'search_read',
-      [[['type', 'in', ['product', 'consu']]]],
-      { fields: ['default_code', 'name', 'uom_id', 'qty_available', 'free_qty'], limit: 5000 })
+    // Paginado, no con un `limit` grande: con un tope fijo, un maestro más
+    // largo que el tope se lee a medias y el número que se informa es el
+    // tope, no el maestro. Parece un dato y es el límite mirándose a sí
+    // mismo. Odoo además corta las respuestas muy grandes.
+    const articulos = []
+    for (let desde = 0; ; desde += 1000) {
+      const pagina = await llamar('product.product', 'search_read',
+        [[['type', 'in', ['product', 'consu']]]],
+        {
+          fields: ['default_code', 'name', 'uom_id', 'qty_available', 'free_qty'],
+          limit: 1000, offset: desde, order: 'id',
+        })
+      articulos.push(...pagina)
+      if (pagina.length < 1000) break
+    }
     const seg = ((Date.now() - inicio) / 1000).toFixed(1)
 
     if (articulos.length === 0) {
