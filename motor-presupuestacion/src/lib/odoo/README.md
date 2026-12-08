@@ -114,16 +114,30 @@ permisos y no lo es.
 ## Migrar el maestro de artículos
 
 `scripts/odoo-importar-maestro.mjs`, también sin dependencias y también para
-correr dentro del contenedor. Toma la exportación del ERP viejo —el mismo CSV
-que lee `cruzar-maestro.mjs`: Windows-1252, celdas como fórmula de Excel— y
-la lleva a `product.template`.
+correr dentro del contenedor. Toma la exportación del ERP viejo y la lleva a
+`product.template`.
 
 ```bash
 docker compose cp scripts/odoo-importar-maestro.mjs app:/tmp/importar.mjs
-docker compose cp Listado.csv app:/tmp/maestro.csv
-docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.csv
-docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.csv --aplicar
+docker compose cp Listado.XLS app:/tmp/maestro.xls
+docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.xls
+docker compose exec app node /tmp/importar.mjs --maestro /tmp/maestro.xls --aplicar
 ```
+
+Lee tanto el CSV que ya consume `cruzar-maestro.mjs` —Windows-1252, celdas
+como fórmula de Excel— como el `.XLS` que exporta Flexxus, que es un Excel
+4.0 (BIFF4) crudo. Reconoce cuál es por el contenido, no por la extensión.
+
+**El .XLS de Flexxus no hay que convertirlo con LibreOffice.** Su lector de
+BIFF4 arruina el texto en silencio: duplica cada "L" y envuelve cada celda,
+así que "LOG METAL" sale "LLOG METALL" y "ÁNGULO" sale "ÁNGULLO". Parece
+texto, importa sin errores, y el maestro queda mal escrito entero. El
+importador lee el BIFF directo, que además es trivial porque Flexxus escribe
+todas las celdas como texto.
+
+El listado viene **paginado**, con el encabezado y un pie repetidos en cada
+página. Sin filtrarlos, cada página aporta un artículo de código "Código" y
+otro con la fecha de emisión. El importador los descarta y dice cuántos.
 
 **Sin `--aplicar` no escribe nada** y dice qué haría: qué columnas reconoció,
 cuántos artículos vienen sin código o repetidos, qué unidades no tienen

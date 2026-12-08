@@ -112,6 +112,53 @@ function decodificar(datos) {
   }
 }
 
+/**
+ * El .XLS de Flexxus, que es un Excel 4.0 (BIFF4) crudo.
+ *
+ * NO CONVERTIRLO CON LIBREOFFICE. Su lector de BIFF4 arruina el texto: cada
+ * "L" sale duplicada y cada celda queda envuelta en L...L, así que "LOG
+ * METAL" se convierte en "LLOG METALL" y "ÁNGULO" en "ÁNGULLO". El archivo
+ * está bien; el conversor no. Y el daño es silencioso: parece texto.
+ *
+ * Leerlo directo es simple porque Flexxus escribe todo como texto: la
+ * planilla es una sucesión de registros LABEL (0x0204) con fila, columna y
+ * los bytes en Windows-1252. No hay números ni fórmulas que interpretar.
+ */
+function filasXls(datos) {
+  const d = new DataView(datos.buffer, datos.byteOffset, datos.byteLength)
+  const texto = new TextDecoder('windows-1252')
+  const porFila = new Map()
+  let maxCol = 0
+  let i = 0
+  while (i + 4 <= datos.length) {
+    const id = d.getUint16(i, true)
+    const largo = d.getUint16(i + 2, true)
+    const cuerpo = datos.subarray(i + 4, i + 4 + largo)
+    i += 4 + largo
+    if (id !== 0x0204 || cuerpo.length < 8) continue
+    const vista = new DataView(cuerpo.buffer, cuerpo.byteOffset, cuerpo.byteLength)
+    const fila = vista.getUint16(0, true)
+    const col = vista.getUint16(2, true)
+    const cch = vista.getUint16(6, true)
+    if (!porFila.has(fila)) porFila.set(fila, new Map())
+    porFila.get(fila).set(col, texto.decode(cuerpo.subarray(8, 8 + cch)).trim())
+    if (col > maxCol) maxCol = col
+  }
+  return [...porFila.keys()].sort((a, b) => a - b)
+    .map((n) => Array.from({ length: maxCol + 1 }, (_, c) => porFila.get(n).get(c) ?? ''))
+}
+
+/** Reconoce el formato por el contenido, no por la extensión. */
+function leerPlanilla(ruta) {
+  const datos = readFileSync(ruta)
+  // 0x0409 es el BOF de BIFF4; 0x0809 el de BIFF5/8 dentro de un OLE2.
+  const esBiff = datos.length > 4 && datos[0] === 0x09 && (datos[1] === 0x04 || datos[1] === 0x08)
+  if (esBiff && datos[1] === 0x08) {
+    throw new Error('es un Excel 5/97 (BIFF8), y este lector sólo entiende el Excel 4.0 que exporta Flexxus')
+  }
+  return esBiff ? filasXls(datos) : filasCsv(decodificar(datos))
+}
+
 function filasCsv(texto) {
   const limpio = texto.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
   const cab = limpio.split('\n').find((l) => l.trim() !== '') ?? ''
@@ -243,7 +290,7 @@ async function main() {
   console.log('='.repeat(64))
 
   /* ── El archivo ── */
-  const filas = filasCsv(decodificar(readFileSync(RUTA)))
+  const filas = leerPlanilla(RUTA)
   // El encabezado no siempre es la primera fila: las exportaciones suelen
   // traer un título y la fecha arriba. Es la primera fila donde se reconocen
   // al menos el código y la descripción.
@@ -280,7 +327,21 @@ async function main() {
 
   /* ── Los artículos ── */
   const campo = (f, clave) => mapa[clave] === undefined ? '' : String(f[mapa[clave]] ?? '').trim()
-  let articulos = filas.slice(iCab + 1)
+
+  // Un listado paginado repite el encabezado y mete un pie en cada página.
+  // Sin sacarlos, el encabezado entra como un artículo de código "Código" y
+  // el pie como uno con la fecha de emisión: 86 páginas, 86 artículos de
+  // mentira, y el error no se nota hasta que alguien los ve en el ERP.
+  const encabezado = normalizar(filas[iCab].join('|'))
+  const esPie = (f) => f.some((c) => /^p[áa]g(ina)?\.?\s*\d+|^page\s+\d+\s+of\s+\d+/i.test(String(c).trim()))
+  const descartadas = { encabezados: 0, pies: 0 }
+  const utiles = filas.slice(iCab + 1).filter((f) => {
+    if (normalizar(f.join('|')) === encabezado) { descartadas.encabezados++; return false }
+    if (esPie(f)) { descartadas.pies++; return false }
+    return true
+  })
+
+  let articulos = utiles
     .map((f) => ({
       codigo: campo(f, 'codigo').replace(/^['=]+/, ''),
       nombre: campo(f, 'descripcion').replace(/\s+/g, ' '),
@@ -310,11 +371,27 @@ async function main() {
 
   console.log('\nArtículos en el archivo')
   console.log(`  ${articulos.length} con código y descripción`)
+  if (descartadas.encabezados || descartadas.pies) {
+    console.log(`  ${descartadas.encabezados} encabezados repetidos y ${descartadas.pies}`
+      + ' pies de página descartados (el listado viene paginado)')
+  }
   if (sinCodigo.length) console.log(`  ! ${sinCodigo.length} SIN código interno: se saltean`)
   if (sinNombre.length) console.log(`  ! ${sinNombre.length} sin descripción: se saltean`)
   if (repetidos.length) {
     console.log(`  ! ${repetidos.length} con código repetido: se queda el primero`)
     for (const a of repetidos.slice(0, 5)) console.log(`      ${a.codigo}  ${a.nombre.slice(0, 50)}`)
+  }
+
+  // Un código con espacios suele ser una descripción puesta donde va el
+  // código. Se importan igual —no es inválido— pero son los que después no
+  // concilian contra el despiece, así que conviene verlos antes y no cuando
+  // falten en una orden de compra.
+  const codigoRaro = articulos.filter((a) => /\s/.test(a.codigo))
+  if (codigoRaro.length) {
+    console.log(`  ! ${codigoRaro.length} con un código que parece una descripción`)
+    for (const a of codigoRaro.slice(0, 4)) {
+      console.log(`      "${a.codigo}"  →  ${a.nombre.slice(0, 40)}`)
+    }
   }
   if (!articulos.length) process.exit(1)
 

@@ -73,9 +73,14 @@ Sobre el maestro de obra metálica de LOG METAL (474 artículos, noviembre 2026)
 
 ## rubros-flexxus.json
 
-El árbol de rubros y subrubros del ERP viejo, sacado de la hoja CONSOLIDADO
-de `datos/Estructura FLEXXUS rubros y subrubros.xlsx`. Es lo que el
-importador usa para armar las categorías de producto en Odoo.
+El árbol de rubros y subrubros **de presupuestación** del ERP viejo, sacado de
+la hoja CONSOLIDADO de `datos/Estructura FLEXXUS rubros y subrubros.xlsx`.
+
+Ojo con no confundirlo con los rubros del maestro de artículos, que son otra
+taxonomía: el maestro usa 71 rubros propios —ELABORADO, CONJUNTOS, OBRA
+METALICA, ELECTRICIDAD…— y es ésa, no ésta, la que el importador convierte en
+categorías de producto de Odoo. Éste describe cómo se abre un presupuesto por
+capítulos de obra.
 
 310 pares rubro/subrubro, **y 220 de ellos están bajo rubros que el propio
 Flexxus marca "NO USAR"**. Por eso cada par lleva una bandera `vigente`:
