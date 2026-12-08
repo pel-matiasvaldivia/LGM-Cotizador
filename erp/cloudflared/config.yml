@@ -1,9 +1,11 @@
 # Túnel de Cloudflare para erp.logmetal.com.ar
 #
-# Copiar a config.yml y completar el UUID del túnel. El archivo real queda
-# fuera de git junto con las credenciales.
+# Este archivo SÍ está en el repositorio: el UUID identifica el túnel pero no
+# autoriza nada. Lo que autoriza es el secreto, y ese vive en
+# credentials.json, que no va a git y hay que dejar a mano en cada servidor.
 #
-#   cp cloudflared/config.yml.example cloudflared/config.yml
+# Si falta credentials.json, el contenedor arranca en bucle. Si falta este
+# archivo, también: por eso está versionado.
 #
 # POR QUÉ UN TÚNEL Y NO UN PUERTO ABIERTO. El contenedor abre una conexión
 # SALIENTE hacia Cloudflare y el tráfico entra por ahí. En el servidor no hay
@@ -15,7 +17,7 @@
 # entonces el ruteo vive en una pantalla que alguien configuró una vez: no se
 # revisa, no se versiona y no viaja con el proyecto. Acá se ve en el diff.
 
-tunnel: PONER_EL_UUID_DEL_TUNEL
+tunnel: 3e2ae256-9a65-4648-be0a-b329097c74b1
 credentials-file: /etc/cloudflared/credentials.json
 
 ingress:

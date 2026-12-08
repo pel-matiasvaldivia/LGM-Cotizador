@@ -79,23 +79,34 @@ El acceso entra por ahí: el contenedor abre una conexión **saliente** hacia
 Cloudflare, así que no hay puerto abierto en el servidor, no hay regla de
 firewall que mantener y no hace falta IP fija.
 
-Lo único que falta en el servidor son los dos archivos de
-`cloudflared/`, que no van a git porque llevan el secreto del túnel:
+Las reglas de ruteo están en `cloudflared/config.yml`, **versionadas**: el
+UUID del túnel identifica pero no autoriza, así que no es un secreto. Un túnel
+también se administra desde el panel, pero entonces el ruteo vive en una
+pantalla que alguien configuró una vez: no se revisa, no se versiona y no
+viaja con el proyecto.
 
-- `config.yml` — las reglas de ruteo, con el UUID ya puesto
-- `credentials.json` — el secreto
+Lo único que hay que dejar a mano en cada servidor es
+`cloudflared/credentials.json`, que lleva el secreto del túnel y por eso no va
+a git. Sin él —o sin `config.yml`— el contenedor arranca en bucle con `open
+/etc/cloudflared/config.yml: no such file or directory` o un error de
+credenciales, y el ERP no se publica aunque Odoo esté perfecto.
 
-**Si los perdés**, no hace falta rehacer nada: el token del túnel se vuelve a
-sacar cuando haga falta.
+El archivo tiene esta forma, con los cuatro campos:
 
-```bash
-cloudflared tunnel token logmetal-erp
+```json
+{ "AccountTag": "...", "TunnelID": "3e2ae256-9a65-4648-be0a-b329097c74b1",
+  "TunnelName": "logmetal-erp", "TunnelSecret": "..." }
 ```
 
-Las reglas de ruteo quedan en `config.yml`, versionadas en el ejemplo. Un
-túnel también se administra desde el panel, pero entonces el ruteo vive en una
-pantalla que alguien configuró una vez: no se revisa y no viaja con el
-proyecto.
+**Si se pierde**, no hace falta rehacer el túnel: el token se vuelve a sacar y
+se convierte en credenciales.
+
+```bash
+cloudflared tunnel token logmetal-erp | base64 -d
+# → {"a":"<AccountTag>","t":"<TunnelID>","s":"<TunnelSecret>"}
+```
+
+Permisos: `chmod 600 cloudflared/credentials.json`.
 
 **Lo que esa configuración resuelve y es fácil olvidar:** con varios workers,
 Odoo atiende las peticiones normales en el 8069 y levanta un proceso aparte en
