@@ -94,7 +94,14 @@ services:
     volumes:
       - odoo-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      # Contra `postgres` y no contra la base de Odoo, por dos razones. La
+      # base de trabajo todavía no existe en el primer arranque, y además
+      # `pg_isready` sin `-d` se conecta a una base con el nombre del usuario
+      # —"odoo"—, que tampoco existe. Las dos cosas dejan un FATAL en el log
+      # cada cinco segundos: el chequeo igual funciona, porque lo que mide es
+      # si el servidor contesta, pero el log se llena de errores que no lo
+      # son y el día que haya uno de verdad va a estar enterrado entre ellos.
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
       interval: 5s
       timeout: 5s
       retries: 12
