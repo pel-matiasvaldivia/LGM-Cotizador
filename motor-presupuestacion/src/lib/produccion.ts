@@ -418,8 +418,15 @@ export async function cargarDespieceCalculado(
   lineas: LineaCalculada[],
   usuario: Usuario,
   detalle: string,
+  // `automatico` es el volcado que hace la emisión de la orden, sin que nadie
+  // apriete nada. Se saltea el chequeo de sector porque no hay un sector
+  // actuando: el cálculo ya lo firmó un ingeniero —es la condición para que
+  // haya despiece— y quien emite la orden es comercial. Exigirle a ese
+  // comercial el sector de oficina técnica para una tarea que no está
+  // haciendo sólo lograría que la orden naciera vacía.
+  opciones: { automatico?: boolean } = {},
 ): Promise<number> {
-  requireSector(usuario, 'oficina_tecnica')
+  if (!opciones.automatico) requireSector(usuario, 'oficina_tecnica')
   if (lineas.length === 0) throw new AuthError('El cálculo no produjo renglones', 400)
 
   const recibidos = await db.query.recepcionesMaterial.findFirst({

@@ -1,13 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { Download, FileText, Calculator, Loader2, ArrowLeft, User, MapPin, Building2, Send, Box, Truck, Plus, Trash2, Pencil, Check, X, Paperclip, Factory } from 'lucide-react'
+import { Download, FileText, Calculator, Loader2, ArrowLeft, User, MapPin, Building2, Send, Box, Truck, Plus, Trash2, Pencil, Check, X, Paperclip, Factory, Ruler } from 'lucide-react'
 import Link from 'next/link'
 import AgregarItemModal from './AgregarItemModal'
 import CierreVenta, { type ContratoRow, type OrdenRow } from './CierreVenta'
 import CircuitoProduccion from '@/components/produccion/CircuitoProduccion'
+import CalculoEstructural from '@/components/produccion/CalculoEstructural'
 
-type Tab = 'base0' | 'cliente'
+type Tab = 'base0' | 'cliente' | 'estructura'
 
 export default function ProyectoDetalle({
   proyecto,
@@ -510,7 +511,30 @@ export default function ProyectoDetalle({
           <FileText className="w-4 h-4" />
           Presupuesto Cliente
         </button>
+        {/* El cálculo vive acá, en el presupuesto, y no dentro de la orden de
+            producción como estaba antes. El peso del acero ES el precio: quien
+            cotiza tiene que poder verlo antes de cerrar la venta, no después
+            de firmar el contrato. La firma del ingeniero sigue siendo suya. */}
+        <button
+          onClick={() => setTab('estructura')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+            tab === 'estructura' ? 'bg-white text-brand-ink shadow-sm' : 'text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          <Ruler className="w-4 h-4" />
+          Estructura
+        </button>
       </div>
+
+      {/* TAB: ESTRUCTURA */}
+      {tab === 'estructura' && (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          {/* onCambio no hace nada acá: en la orden de producción sirve para
+              recargar la lista de materiales, y en el presupuesto no hay
+              ninguna lista colgada del cálculo. El panel se recarga solo. */}
+          <CalculoEstructural proyectoId={proyecto.id} onCambio={() => {}} />
+        </div>
+      )}
 
       {/* TAB: BASE 0 (INTERNO) */}
       {tab === 'base0' && (

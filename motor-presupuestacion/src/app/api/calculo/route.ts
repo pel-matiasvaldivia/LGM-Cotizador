@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server'
 import { requireUser } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
-import { requireSector } from '@/lib/produccion'
 import {
   armarEntrada, correrYGuardar, historial, ultimoCalculo,
   type PedidoCalculo, type SitioPedido,
@@ -92,8 +91,9 @@ function pedidoDesde(fuente: URLSearchParams | Record<string, unknown>): PedidoC
 }
 
 export const GET = withErrorHandling(async (req: Request) => {
+  // Sin exigir oficina técnica: el comercial cotiza con el cálculo, y lo que
+  // queda reservado al ingeniero es firmarlo. Ver correrYGuardar.
   const user = await requireUser(['admin', 'comercial'])
-  requireSector(user, 'oficina_tecnica')
   const tenant = await requireTenant()
 
   const url = new URL(req.url)

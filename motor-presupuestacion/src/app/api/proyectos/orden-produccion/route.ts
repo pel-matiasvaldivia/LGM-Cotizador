@@ -28,7 +28,7 @@ export const POST = withErrorHandling(async (req: Request) => {
   }
 
   const proyecto = await requireProyecto(body.proyectoId)
-  const orden = await emitirOrdenProduccion(proyecto, normalizarDatosOrden(body), user.id)
+  const orden = await emitirOrdenProduccion(proyecto, normalizarDatosOrden(body), user)
 
   await notificarOrdenProduccion({ ...proyecto, estado: 'produccion' }, orden)
 

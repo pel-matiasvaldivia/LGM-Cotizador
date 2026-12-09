@@ -3,7 +3,6 @@ import { and, desc, eq } from 'drizzle-orm'
 import { requireUser } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant, getTenantPorId } from '@/lib/tenant'
-import { requireSector } from '@/lib/produccion'
 import { brandDesdeTenant } from '@/lib/branding'
 import { emisorDesdeTenant } from '@/lib/pdf-emisor'
 import { generarMemoriaCalculoPDF } from '@/lib/pdf-memoria-calculo'
@@ -22,8 +21,9 @@ import { calculosEstructura, proyectos } from '@/db/schema'
 // tendría que firmar para poder revisar.
 
 export const GET = withErrorHandling(async (req: Request) => {
+  // La memoria se lee para revisar y para adjuntar al presupuesto, así que
+  // no se restringe por sector: lo que importa es el estado del cálculo.
   const user = await requireUser(['admin', 'comercial'])
-  requireSector(user, 'oficina_tecnica')
   const tenant = await requireTenant()
 
   const url = new URL(req.url)

@@ -262,10 +262,25 @@ export interface CalculoGuardado {
   avisos: string[]
 }
 
+/**
+ * Correr el cálculo NO es privativo de oficina técnica.
+ *
+ * Antes lo era, y eso ponía el cálculo después del contrato: el comercial no
+ * podía correrlo, así que la estructura se dimensionaba cuando la venta ya
+ * estaba cerrada. Es tarde. El peso del acero ES el presupuesto, y quien
+ * cotiza necesita saberlo antes de poner un precio.
+ *
+ * Lo que sí sigue siendo del ingeniero es la firma. Cada cálculo nace en
+ * estado 'borrador' y sólo `verificar` —que sí exige el sector— lo pasa a
+ * 'verificado' con nombre y matrícula. Un borrador sirve para cotizar; sin
+ * firma no sale propuesta oficial. La distinción ya estaba en el modelo de
+ * datos; lo que faltaba era dejarla gobernar los permisos en lugar de
+ * cerrarle la puerta al comercial.
+ */
 export async function correrYGuardar(
   tenantId: string, proyectoId: string, usuario: Usuario, pedido: PedidoCalculo = {},
 ): Promise<CalculoGuardado> {
-  requireSector(usuario, 'oficina_tecnica')
+  if (usuario.rol === 'cliente') throw new AuthError('Sin permisos', 403)
 
   const { opciones, avisos, correcciones } = await armarEntrada(tenantId, proyectoId, pedido)
   const calculo = calcular(opciones)
@@ -424,4 +439,66 @@ export async function calculoVerificado(
     ),
     orderBy: [desc(calculosEstructura.version)],
   })
+}
+
+/* ─── El despiece que sale del cálculo ────────────────────────── */
+
+export interface LineaCalculada {
+  subconjunto: string
+  codigo: string
+  descripcion: string
+  unidad: string
+  cantidad: number
+  largoMm: number
+  pesoUnitarioKg: number
+}
+
+export type DespieceDelCalculo =
+  | { error: string; estado: number }
+  | { fila: CalculoEstructura; calculo: Calculo; lineas: LineaCalculada[] }
+
+/**
+ * Los renglones de material que salen del cálculo verificado del proyecto.
+ *
+ * SÓLO UN CÁLCULO VERIFICADO. Mientras está en borrador es una propuesta del
+ * motor, y mandar a cortar acero contra una propuesta que nadie revisó es
+ * exactamente lo que este circuito existe para evitar. El borrador sirve para
+ * cotizar; para comprar hace falta la firma.
+ *
+ * Vive acá y no en la ruta de la API porque lo usan dos caminos: la pantalla,
+ * que muestra qué se va a cargar antes de cargarlo, y la emisión de la orden
+ * de producción, que lo vuelca sola.
+ */
+export async function despieceDelCalculo(
+  tenantId: string, proyectoId: string,
+): Promise<DespieceDelCalculo> {
+  const fila = await calculoVerificado(tenantId, proyectoId)
+  if (!fila) {
+    return {
+      error: 'Este proyecto no tiene un cálculo estructural verificado. '
+        + 'Corré el cálculo y que un ingeniero lo verifique antes de generar el despiece.',
+      estado: 409,
+    }
+  }
+
+  const calculo = fila.resultado as unknown as Calculo
+  const despiece = Array.isArray(calculo?.despiece) ? calculo.despiece : []
+  if (despiece.length === 0) {
+    return { error: 'El cálculo verificado no tiene despiece guardado', estado: 409 }
+  }
+
+  return {
+    fila,
+    calculo,
+    lineas: despiece.map((l) => ({
+      subconjunto: l.subconjunto,
+      // El perfil es el código con el que se compra y con el que se corta.
+      codigo: l.perfil,
+      descripcion: `${l.descripcion} — largo ${(l.largoMm / 1000).toFixed(2)} m`,
+      unidad: l.unidad,
+      cantidad: l.cantidad,
+      largoMm: l.largoMm,
+      pesoUnitarioKg: l.pesoUnitarioKg,
+    })),
+  }
 }

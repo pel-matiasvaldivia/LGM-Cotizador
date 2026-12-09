@@ -17,11 +17,13 @@ import { and, asc, eq } from 'drizzle-orm'
 import { db } from '@/db'
 import {
   contratos, datosTecnicos, ordenesProduccion, presupuestoBaseItems, proyectos,
-  type Contrato, type OrdenProduccion, type Proyecto, type TramoPago,
+  type Contrato, type OrdenProduccion, type Proyecto, type TramoPago, type Usuario,
 } from '@/db/schema'
 import { calcularResumen } from '@/lib/calculator'
 import { getParametros } from '@/lib/parametros'
 import { AuthError } from '@/lib/errors'
+import { despieceDelCalculo } from '@/lib/calculo-servicio'
+import { cargarDespieceCalculado } from '@/lib/produccion'
 
 /* ─── Condiciones que se acuerdan en la reunión ───────────────── */
 
@@ -347,7 +349,7 @@ export function fechaEntrega(contrato: Contrato): string {
 export async function emitirOrdenProduccion(
   proyecto: Proyecto,
   datos: DatosOrden,
-  usuarioId: string,
+  usuario: Usuario,
 ): Promise<OrdenProduccion> {
   const contrato = await getContrato(proyecto.id)
   if (!contrato) {
@@ -371,12 +373,40 @@ export async function emitirOrdenProduccion(
     prioridad: datos.prioridad,
     notasTaller: datos.notasTaller,
     snapshot: contrato.snapshot as Record<string, unknown>,
-    emitidaPor: usuarioId,
+    emitidaPor: usuario.id,
   }
 
   const [orden] = await db.insert(ordenesProduccion).values(valores).returning()
 
   await db.update(proyectos).set({ estado: 'produccion' }).where(eq(proyectos.id, proyecto.id))
+
+  // El despiece baja solo.
+  //
+  // Para cuando hay orden, el cálculo ya está corrido y firmado: es lo que
+  // sostuvo el precio que el cliente aceptó. Pedirle a alguien que entre a la
+  // orden y apriete "generar despiece" no agrega ninguna decisión —la
+  // decisión fue verificar el cálculo— y sí agrega un paso que se olvida. Una
+  // orden que nace sin materiales deja a abastecimiento esperando sin saber
+  // qué espera.
+  //
+  // No frena la emisión si falla. Si el proyecto no tiene cálculo verificado
+  // —una obra chica, un despiece que viene de Flexxus, una nave que no es
+  // nave— la orden se emite igual y el despiece se carga por los otros
+  // caminos, que siguen estando. El contrato ya está firmado: no es momento
+  // de negarse a abrir la orden.
+  try {
+    const r = await despieceDelCalculo(proyecto.tenantId, proyecto.id)
+    if (!('error' in r)) {
+      await cargarDespieceCalculado(
+        orden, r.fila.id, r.lineas, usuario,
+        `${r.lineas.length} renglones del cálculo v${r.fila.version}, verificado por `
+        + `${r.fila.verificadoNombre || 'oficina técnica'}. Cargado al emitir la orden.`,
+        { automatico: true },
+      )
+    }
+  } catch (e) {
+    console.error('No se pudo volcar el despiece del cálculo a la orden', orden.numero, e)
+  }
 
   return orden
 }
