@@ -206,7 +206,12 @@ export const proyectos = pgTable('proyectos', {
   dni: text('dni'),
   telefono: text('telefono'),
   email: text('email'),
+  // Dónde va la nave. No es el domicilio del cliente: la obra puede estar en
+  // un campo y la empresa tener la oficina a cincuenta kilómetros.
   ubicacion: text('ubicacion'),
+  // El domicilio fiscal, que es con el que se factura. Opcional: cuando está
+  // vacío los documentos caen a `ubicacion`, como venían haciendo.
+  domicilioFiscal: text('domicilio_fiscal'),
   canalOrigen: text('canal_origen').notNull().default('manual'),
   // Ciclo de vida completo, de la consulta al taller:
   //   borrador → enviado → preaprobado → contrato → aprobado → produccion
@@ -667,6 +672,31 @@ export const ingestas = pgTable('ingestas', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('ingestas_tenant_idx').on(t.tenantId)])
 
+// ─── Sincronización con Odoo ───────────────────────────────────
+
+// Qué se mandó al ERP, cuándo y con qué resultado.
+//
+// La sincronización es best-effort: si Odoo no contesta, la venta sigue. Lo
+// que no puede ser best-effort es ENTERARSE. Un intento fallido que sólo deja
+// una línea en el log del contenedor es un intento que nadie reintenta, y el
+// contrato que no llegó al ERP se descubre cuando administración no encuentra
+// con qué facturar. Acá queda la lista de lo que falta mandar.
+export const sincronizacionesOdoo = pgTable('sincronizaciones_odoo', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  proyectoId: uuid('proyecto_id').notNull().references(() => proyectos.id, { onDelete: 'cascade' }),
+  hito: text('hito', {
+    enum: ['proyecto', 'contrato', 'firma', 'orden', 'manual'],
+  }).notNull(),
+  estado: text('estado', { enum: ['ok', 'parcial', 'error', 'omitido'] }).notNull(),
+  detalle: jsonb('detalle').notNull().default(sql`'{}'::jsonb`),
+  error: text('error').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index('sincronizaciones_odoo_proyecto_idx').on(t.proyectoId, t.createdAt),
+  index('sincronizaciones_odoo_pendientes_idx').on(t.tenantId, t.estado, t.createdAt),
+])
+
 // ─── Configuración global (tipo de cambio, margen default, …) ──
 
 // Parámetros de costeo: son por empresa, así que la clave es (tenant, clave).
@@ -794,6 +824,7 @@ export const tenantDominiosRelations = relations(tenantDominios, ({ one }) => ({
 
 export type Tenant = typeof tenants.$inferSelect
 export type NuevoTenant = typeof tenants.$inferInsert
+export type SincronizacionOdoo = typeof sincronizacionesOdoo.$inferSelect
 export type TenantDominio = typeof tenantDominios.$inferSelect
 export type Usuario = typeof usuarios.$inferSelect
 export type Proyecto = typeof proyectos.$inferSelect

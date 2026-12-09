@@ -5,6 +5,7 @@ import { withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
 import { exigirLimite, LIMITES } from '@/lib/rate-limit'
 import { notificarConsultaRecibida } from '@/lib/notificaciones'
+import { sincronizarEnSegundoPlano } from '@/lib/odoo/sincronizacion'
 
 // Límites de la carga de documentación (base64 inline en la DB).
 const MAX_DOCS = 8
@@ -61,10 +62,11 @@ export const POST = withErrorHandling(async (req: Request) => {
       cliente: nombreCompleto,
       razonSocial: body.cliente_empresa || null,
       contacto: nombreCompleto,
-      dni: body.cliente_dni || null,
+      dni: body.cliente_dni || body.cliente_cuit || null,
       telefono: body.cliente_telefono || null,
       email,
       ubicacion: body.ubicacion || body.ubicacion_obra || '',
+      domicilioFiscal: body.cliente_domicilio || null,
       canalOrigen: 'formulario_cliente',
       estado: 'borrador',
       observaciones: body.descripcion || body.observaciones || null,
@@ -107,6 +109,9 @@ export const POST = withErrorHandling(async (req: Request) => {
 
   // Bienvenida al cliente + aviso al equipo comercial (no bloquea si el mail falla).
   await notificarConsultaRecibida(proyecto)
+
+  // El cliente y la consulta entran en el ERP, sin hacer esperar al formulario.
+  sincronizarEnSegundoPlano(proyecto.id, 'proyecto')
 
   return NextResponse.json({ ok: true, codigo: proyecto.codigo })
 })

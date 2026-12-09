@@ -82,7 +82,31 @@ const SOLO_LECTURA = new Set([
   'name_search', 'read_group', 'default_get', 'check_access_rights',
 ])
 
-export class Odoo {
+/**
+ * Lo que el resto de la integración necesita de un cliente de Odoo.
+ *
+ * Existe para que los módulos de arriba dependan de la forma y no de la clase:
+ * así se los puede probar con un doble en memoria —sin servidor HTTP, sin
+ * autenticación— y la prueba habla de la lógica del negocio en lugar de hablar
+ * de JSON-RPC, que ya está probado acá al lado.
+ */
+export interface ClienteOdoo {
+  llamar<T>(
+    modelo: string, metodo: string, args?: unknown[], kwargs?: Record<string, unknown>,
+  ): Promise<T>
+  buscarLeer<T>(
+    modelo: string, dominio: unknown[], campos: string[],
+    opciones?: { limit?: number; offset?: number; order?: string },
+  ): Promise<T[]>
+  buscarTodo<T>(
+    modelo: string, dominio: unknown[], campos: string[],
+    tanda?: number, contexto?: Record<string, unknown>,
+  ): Promise<T[]>
+  crear(modelo: string, valores: Record<string, unknown>): Promise<number>
+  escribir(modelo: string, ids: number[], valores: Record<string, unknown>): Promise<boolean>
+}
+
+export class Odoo implements ClienteOdoo {
   private uid: number | null = null
 
   constructor(private readonly cfg: ConfigOdoo) {
@@ -222,9 +246,16 @@ export class Odoo {
     modelo: string,
     dominio: unknown[],
     campos: string[],
-    opciones: { limit?: number; offset?: number; order?: string } = {},
+    opciones: {
+      limit?: number; offset?: number; order?: string
+      /** El `context` de Odoo, que es lo que elige depósito, idioma o empresa. */
+      contexto?: Record<string, unknown>
+    } = {},
   ): Promise<T[]> {
-    return this.llamar<T[]>(modelo, 'search_read', [dominio], { fields: campos, ...opciones })
+    const { contexto, ...resto } = opciones
+    return this.llamar<T[]>(modelo, 'search_read', [dominio], {
+      fields: campos, ...resto, ...(contexto ? { context: contexto } : {}),
+    })
   }
 
   async contar(modelo: string, dominio: unknown[]): Promise<number> {
@@ -251,11 +282,12 @@ export class Odoo {
     dominio: unknown[],
     campos: string[],
     tanda = 1000,
+    contexto?: Record<string, unknown>,
   ): Promise<T[]> {
     const todo: T[] = []
     for (let offset = 0; ; offset += tanda) {
       const pagina = await this.buscarLeer<T>(modelo, dominio, campos, {
-        limit: tanda, offset, order: 'id',
+        limit: tanda, offset, order: 'id', contexto,
       })
       todo.push(...pagina)
       if (pagina.length < tanda) return todo

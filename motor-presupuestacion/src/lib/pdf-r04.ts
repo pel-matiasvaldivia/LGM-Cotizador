@@ -74,6 +74,6 @@ export async function construirR04(proyectoId: string): Promise<R04Resultado | n
     condiciones_pago: '30% Anticipo - 70% Avance',
   }
 
-  const buffer = await generarR04PDF(payloadR04, itemsData, emisor)
+  const buffer = await generarR04PDF(payloadR04, itemsData, emisor, dt)
   return { proyecto, buffer, filename: `R04-${proyecto.codigo}.pdf`, resumen }
 }
