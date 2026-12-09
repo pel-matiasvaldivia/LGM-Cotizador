@@ -13,7 +13,7 @@
 // está prometido. Decidir con ella es el camino a dos obras que cuentan con
 // las mismas doce barras.
 
-import type { Odoo } from './cliente'
+import type { ClienteOdoo } from './cliente'
 import { normalizarPerfil, partirReferencia } from './mapeo'
 
 export interface ProductoOdoo {
@@ -43,11 +43,12 @@ const CAMPOS: string[] = ['id', 'default_code', 'name', 'uom_id', 'qty_available
  * pocos miles de artículos: entra en un viaje y la comparación se hace acá.
  */
 export async function maestroDeArticulos(
-  odoo: Odoo,
+  odoo: ClienteOdoo,
   opciones: { almacenId?: number } = {},
 ): Promise<ProductoOdoo[]> {
-  const kwargs: Record<string, unknown> = {}
-  if (opciones.almacenId) kwargs.context = { warehouse: opciones.almacenId }
+  // El depósito viaja en el `context`: es lo que hace que `qty_available` y
+  // `free_qty` vengan de ese depósito y no de la suma de todos.
+  const contexto = opciones.almacenId ? { warehouse: opciones.almacenId } : undefined
 
   // `consu` entra además de `product` porque hay empresas que cargan los
   // consumibles —electrodos, discos, tornillería— sin llevarles stock, y de
@@ -56,6 +57,8 @@ export async function maestroDeArticulos(
     'product.product',
     [['type', 'in', ['product', 'consu']]],
     CAMPOS,
+    1000,
+    contexto,
   )
 }
 
@@ -151,7 +154,7 @@ export interface Disponibilidad {
  * la diferencia cambia qué hay que hacer.
  */
 export async function disponibilidadDe(
-  odoo: Odoo,
+  odoo: ClienteOdoo,
   perfiles: string[],
   opciones: { almacenId?: number } = {},
 ): Promise<{ disponibilidad: Disponibilidad[]; faltantes: string[]; ambiguos: Conciliacion['ambiguos'] }> {
@@ -182,7 +185,7 @@ export async function disponibilidadDe(
  * Es la consulta que convierte una escritura en idempotente: antes de crear,
  * se pregunta si ya está.
  */
-export async function idDeReferencia(odoo: Odoo, referencia: string): Promise<number | null> {
+export async function idDeReferencia(odoo: ClienteOdoo, referencia: string): Promise<number | null> {
   const { modulo, nombre } = partirReferencia(referencia)
   const filas = await odoo.buscarLeer<{ res_id: number }>(
     'ir.model.data',

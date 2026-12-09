@@ -44,6 +44,7 @@ export function proyectoToRow(p: Proyecto) {
     telefono: p.telefono,
     email: p.email,
     ubicacion: p.ubicacion,
+    domicilio_fiscal: p.domicilioFiscal,
     canal_origen: p.canalOrigen,
     estado: p.estado,
     observaciones: p.observaciones,

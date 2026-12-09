@@ -360,7 +360,10 @@ export default function ProyectoDetalle({
           </div>
           <p className="font-bold text-brand-ink text-lg">{proyecto.cliente}</p>
           {proyecto.razon_social && <p className="text-sm text-slate-500">{proyecto.razon_social}</p>}
-          {proyecto.dni && <p className="text-xs text-slate-400 mt-1">DNI: {proyecto.dni}</p>}
+          {proyecto.dni && <p className="text-xs text-slate-400 mt-1">CUIT/DNI: {proyecto.dni}</p>}
+          {proyecto.domicilio_fiscal && (
+            <p className="text-xs text-slate-400">{proyecto.domicilio_fiscal}</p>
+          )}
           {proyecto.email && <p className="text-xs text-slate-400">{proyecto.email}</p>}
           {proyecto.telefono && <p className="text-xs text-slate-400">{proyecto.telefono}</p>}
         </div>

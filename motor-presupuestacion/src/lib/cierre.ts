@@ -24,6 +24,7 @@ import { getParametros } from '@/lib/parametros'
 import { AuthError } from '@/lib/errors'
 import { despieceDelCalculo } from '@/lib/calculo-servicio'
 import { cargarDespieceCalculado } from '@/lib/produccion'
+import { sincronizarEnSegundoPlano } from '@/lib/odoo/sincronizacion'
 
 /* ─── Condiciones que se acuerdan en la reunión ───────────────── */
 
@@ -273,6 +274,10 @@ export async function emitirContrato(
     await db.update(proyectos).set({ estado: 'contrato' }).where(eq(proyectos.id, proyecto.id))
   }
 
+  // El contrato entra en Odoo como presupuesto de venta, todavía sin confirmar:
+  // administración lo ve venir antes de que se firme.
+  sincronizarEnSegundoPlano(proyecto.id, 'contrato')
+
   return contrato
 }
 
@@ -310,6 +315,10 @@ export async function firmarContrato(contrato: Contrato, datos: DatosFirma): Pro
     .returning()
 
   await db.update(proyectos).set({ estado: 'aprobado' }).where(eq(proyectos.id, contrato.proyectoId))
+
+  // La firma es lo que en Odoo confirma el pedido, y confirmar el pedido es lo
+  // que habilita facturar y entregar.
+  sincronizarEnSegundoPlano(contrato.proyectoId, 'firma')
 
   return firmado
 }
@@ -407,6 +416,11 @@ export async function emitirOrdenProduccion(
   } catch (e) {
     console.error('No se pudo volcar el despiece del cálculo a la orden', orden.numero, e)
   }
+
+  // Y la orden, con su lista de materiales, va a Odoo. Después del volcado del
+  // despiece y no antes: si se mandara primero, la orden de fabricación
+  // llegaría al ERP sin un solo componente.
+  sincronizarEnSegundoPlano(proyecto.id, 'orden')
 
   return orden
 }

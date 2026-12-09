@@ -239,6 +239,87 @@ async function main() {
     mal(e.message.split('\n')[0])
   }
 
+  /* ── 5. ¿Existen los campos en los que la sincronización escribe? ──
+   *
+   * Esto es lo único que las pruebas automáticas NO pueden cubrir. El Odoo
+   * simulado de los tests está escrito con las mismas suposiciones que el
+   * código: si Odoo esperara otro nombre de campo, el simulado lo aceptaría
+   * igual. Acá se le pregunta a la instancia de verdad.
+   *
+   * Entre 17, 18 y 19 cambiaron de nombre varios de estos. La
+   * sincronización se adapta sola —descarta los campos que no existen—,
+   * así que lo que esto detecta no es una falla: es qué dato va a faltar.
+   */
+  titulo('5. Los campos en los que escribe la sincronización')
+
+  const ESCRITURAS = [
+    ['res.partner', ['name', 'vat', 'street', 'phone', 'email', 'ref', 'company_type'], 'el cliente'],
+    ['crm.lead', ['name', 'partner_id', 'type', 'description'], 'el proyecto en el embudo'],
+    ['product.template', ['name', 'default_code', 'type', 'categ_id'], 'el artículo de la obra'],
+    ['sale.order', ['partner_id', 'client_order_ref', 'order_line', 'note', 'state'], 'el contrato'],
+    ['mrp.bom', ['product_tmpl_id', 'product_qty', 'code', 'bom_line_ids'], 'la lista de materiales'],
+    ['mrp.production', ['product_id', 'product_qty', 'bom_id', 'origin', 'move_raw_ids'], 'la orden de fabricación'],
+    ['ir.model.data', ['module', 'name', 'model', 'res_id', 'noupdate'], 'las referencias externas'],
+  ]
+
+  for (const [modelo, campos, para] of ESCRITURAS) {
+    try {
+      const definicion = await llamar(modelo, 'fields_get', [[], ['type']])
+      const faltan = campos.filter((c) => !(c in definicion))
+      if (faltan.length === 0) ok(`${modelo} — ${para}`)
+      else mal(`${modelo} no tiene ${faltan.join(', ')} (${para})`)
+    } catch (e) {
+      if (/doesn't exist|does not exist|KeyError/i.test(e.message)) {
+        aviso(`${modelo} no existe: falta instalar el módulo que lo trae (${para})`)
+      } else {
+        mal(`${modelo}: ${e.message.split('\n')[0]}`)
+      }
+    }
+  }
+
+  // El par que cambió entre versiones y decide cómo se crea el artículo.
+  try {
+    const plantilla = await llamar('product.template', 'fields_get', [[], ['type']])
+    ok('is_storable' in plantilla
+      ? 'Odoo 18 o 19: el artículo de la obra se crea con type=consu + is_storable'
+      : 'Odoo 17 o anterior: el artículo de la obra se crea con type=product')
+  } catch { /* ya se informó arriba */ }
+
+  // La moneda, que es el error caro: un contrato en dólares cargado en pesos.
+  try {
+    const empresas = await llamar('res.company', 'search_read', [[]], {
+      fields: ['name', 'currency_id'], limit: 1, order: 'id',
+    })
+    const moneda = empresas[0]?.currency_id?.[1] || '?'
+    if (moneda === 'USD') {
+      ok('La contabilidad de Odoo lleva dólares: los importes van tal cual')
+    } else {
+      const listas = await llamar('product.pricelist', 'search_read',
+        [[['currency_id.name', '=', 'USD']]], { fields: ['name'], limit: 1 })
+      if (listas.length) {
+        ok(`Contabilidad en ${moneda}, con lista de precios en dólares ("${listas[0].name}")`)
+      } else {
+        aviso(`Contabilidad en ${moneda} y sin lista de precios en dólares`)
+        console.log('      Los contratos se van a cargar convertidos con el tipo de cambio')
+        console.log('      congelado en cada contrato. Si preferís que Odoo use el suyo,')
+        console.log('      creá una lista de precios en USD.')
+      }
+    }
+  } catch (e) {
+    mal(`No se pudo ver la moneda de la empresa: ${e.message.split('\n')[0]}`)
+  }
+
+  // La localización argentina: sin ella el CUIT queda sin tipo.
+  try {
+    const tipos = await llamar('l10n_latam.identification.type', 'search_read',
+      [[['l10n_ar_afip_code', 'in', ['80', '96']]]], { fields: ['name'] })
+    if (tipos.length) ok(`Localización argentina: ${tipos.map((t) => t.name).join(', ')}`)
+    else aviso('Hay localización latam pero no se encontraron los tipos CUIT/DNI')
+  } catch {
+    aviso('Sin localización argentina (l10n_ar): el CUIT entra en `vat` sin tipo')
+    console.log('      Alcanza para operar, pero la factura electrónica lo va a pedir.')
+  }
+
   /* ── Resumen ── */
   console.log('\n' + '='.repeat(60))
   if (fallos === 0 && avisos === 0) {

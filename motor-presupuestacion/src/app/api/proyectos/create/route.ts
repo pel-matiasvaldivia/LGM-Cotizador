@@ -5,6 +5,7 @@ import { requireUser } from '@/lib/auth'
 import { withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
 import { notificarConsultaRecibida } from '@/lib/notificaciones'
+import { sincronizarEnSegundoPlano } from '@/lib/odoo/sincronizacion'
 
 export const POST = withErrorHandling(async (req: Request) => {
   // El wizard público registra/loguea al visitante antes de llegar acá,
@@ -32,10 +33,11 @@ export const POST = withErrorHandling(async (req: Request) => {
       cliente: nombreCompleto,
       razonSocial: variables.cliente_empresa || null,
       contacto: nombreCompleto,
-      dni: variables.cliente_dni || null,
+      dni: variables.cliente_dni || variables.cliente_cuit || null,
       telefono: variables.cliente_telefono || null,
       email,
       ubicacion: variables.ubicacion || variables.ubicacion_obra || '',
+      domicilioFiscal: variables.cliente_domicilio || null,
       canalOrigen: canal || 'manual',
       estado: 'borrador',
       observaciones: variables.observaciones || null,
@@ -69,6 +71,11 @@ export const POST = withErrorHandling(async (req: Request) => {
   // Bienvenida al cliente + aviso al equipo comercial (no bloquea la respuesta
   // si el mail falla o no está configurado).
   await notificarConsultaRecibida(proyecto)
+
+  // El cliente y la consulta entran en el ERP. En segundo plano: el formulario
+  // no tiene por qué esperar a un ERP lento, y lo que falle queda en la
+  // bitácora de sincronizaciones para reintentar.
+  sincronizarEnSegundoPlano(proyecto.id, 'proyecto')
 
   return NextResponse.json({ proyectoId: proyecto.id, codigo: proyecto.codigo })
 })

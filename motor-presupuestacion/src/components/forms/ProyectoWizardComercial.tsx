@@ -144,6 +144,7 @@ export default function ProyectoWizardComercial() {
     cliente_nombre: '',
     cliente_apellido: '',
     cliente_dni: '',
+    cliente_domicilio: '',
     cliente_empresa: '',
     cliente_email: '',
     cliente_telefono: '',
@@ -493,6 +494,15 @@ export default function ProyectoWizardComercial() {
                   <label className={labelClass}>Empresa / Razón social</label>
                   <input type="text" value={formData.cliente_empresa} onChange={(e) => set('cliente_empresa', e.target.value)} className={inputClass} placeholder="Mi Empresa SRL" />
                 </div>
+              </div>
+              <div className="mb-4">
+                <label className={labelClass}>Domicilio fiscal</label>
+                <input type="text" value={formData.cliente_domicilio} onChange={(e) => set('cliente_domicilio', e.target.value)} className={inputClass} placeholder="San Martín 1200, Mendoza" />
+                {/* No es la ubicación de la obra: es la dirección con la que
+                    se factura, y es la que viaja al padrón del ERP. */}
+                <p className="text-xs text-slate-400 mt-1">
+                  El del cliente, no el de la obra. Es el que sale en la factura.
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
