@@ -1,6 +1,9 @@
 import React from 'react'
 import { Document, Page, Text, View, StyleSheet, renderToBuffer, Image } from '@react-pdf/renderer'
 import type { EmisorPDF } from '@/lib/pdf-emisor'
+import { PlanoEstructura } from '@/lib/plano-estructura'
+import { buildGeometria } from '@/lib/cad/geometry'
+import type { DatosTecnicosRow } from '@/db/schema'
 
 // El presupuesto lo firma una empresa concreta (multi-tenant): sus datos y su
 // paleta llegan por `emisor`, no se leen de ninguna config global. Los estilos
@@ -17,8 +20,20 @@ function crearEstilos(emisor: EmisorPDF) {
   })
 }
 
-export async function generarR04PDF(presupuesto: any, items: any[], emisor: EmisorPDF) {
+export async function generarR04PDF(
+  presupuesto: any, items: any[], emisor: EmisorPDF,
+  // Los datos técnicos son opcionales a propósito: si el proyecto no los
+  // tiene cargados no hay nave que dibujar, y el presupuesto sale igual con
+  // su única hoja en lugar de con un esquema inventado.
+  datosTecnicos?: Partial<DatosTecnicosRow> | null,
+) {
   const styles = crearEstilos(emisor)
+  // Sin luz, largo y altura no hay plano: buildGeometria rellenaría con sus
+  // valores por defecto y el cliente recibiría las cotas de una nave que
+  // nadie cotizó.
+  const geo = datosTecnicos?.ancho && datosTecnicos?.largo && datosTecnicos?.alturaLibre
+    ? buildGeometria(datosTecnicos)
+    : null
   const MARCA = emisor.colorMarca
   const ACENTO = emisor.colorAcento
   // Agrupar items por rubro
@@ -157,6 +172,22 @@ export async function generarR04PDF(presupuesto: any, items: any[], emisor: Emis
           </View>
         ) : null}
       </Page>
+
+      {/* El esquema acotado, en su propia hoja. Va después de los números
+          porque el cliente llega a él habiendo leído qué se le cotiza, y
+          entonces el dibujo contesta la pregunta que acaba de hacerse: ¿es
+          ésta la nave? */}
+      {geo ? (
+        <Page size="A4" style={styles.page}>
+          <View style={styles.header}>
+            <Text style={styles.title}>{emisor.razonSocial}</Text>
+            <Text style={{ fontSize: 9, color: MARCA }}>
+              Presupuesto N° {presupuesto.codigo || '—'}
+            </Text>
+          </View>
+          <PlanoEstructura geo={geo} marca={MARCA} />
+        </Page>
+      ) : null}
     </Document>
   )
 
