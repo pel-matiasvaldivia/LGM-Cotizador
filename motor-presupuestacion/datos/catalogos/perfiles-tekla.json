@@ -1,0 +1,5 @@
+{
+  "nota": "Equivalencias entre el nombre de cada perfil en el cotizador y el nombre en el catálogo de perfiles del entorno de Tekla. Se completa con los nombres reales del entorno que usa oficina técnica: un perfil sin equivalencia viaja con el nombre del cotizador y con todas sus medidas, pero Tekla puede no reconocerlo como perfil de catálogo.",
+  "entorno": "",
+  "equivalencias": {}
+}

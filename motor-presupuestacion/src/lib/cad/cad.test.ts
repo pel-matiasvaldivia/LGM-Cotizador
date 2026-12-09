@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { buildGeometria } from './geometry'
+import { buildGeometria, geometriaDesdeCalculo } from './geometry'
+import { calcular, opcionesPorDefecto } from '@/lib/calculo/estructura'
+import { sitioPorDefecto } from '@/lib/calculo/cargas'
 import { geometriaToDXF } from './dxf'
 import { geometriaToIFC } from './ifc'
 
@@ -98,5 +100,33 @@ describe('geometriaToIFC', () => {
     const g = buildGeometria({ ...DT, incluyePiso: false } as never)
     const ifc = geometriaToIFC(g, { codigo: 'X', cliente: 'Y' })
     expect(ifc).not.toContain('IFCSLAB')
+  })
+})
+
+describe('geometriaDesdeCalculo: el plano muestra lo que se calculó', () => {
+  // Pórticos cada 5 m y pendiente del 15 %: ninguna de las dos es la que
+  // supone buildGeometria (6 m y 10 % para alveolar).
+  const c = calcular(opcionesPorDefecto(
+    { luz: 20, largo: 50, alturaAlero: 8, pendientePct: 15, separacionPorticos: 5 },
+    sitioPorDefecto('Mendoza', 'Las Heras'), 'ALVEOLAR',
+  ))
+
+  it('tiene los pórticos del cálculo, no los de cada 6 m', () => {
+    const delCalculo = geometriaDesdeCalculo(c.geometria, DT as never)
+    const porDefecto = buildGeometria(DT as never)
+    expect(delCalculo.ejesX).toHaveLength(11)
+    expect(porDefecto.ejesX).toHaveLength(9)
+    expect(delCalculo.separacionBahia).toBe(5)
+  })
+
+  it('tiene la pendiente del cálculo', () => {
+    const g = geometriaDesdeCalculo(c.geometria, DT as never)
+    expect(g.pendiente).toBeCloseTo(0.15, 6)
+    expect(g.cumbrera).toBeCloseTo(8 + 10 * 0.15, 3)
+  })
+
+  it('conserva los portones y el piso de los datos técnicos', () => {
+    const g = geometriaDesdeCalculo(c.geometria, DT as never)
+    expect(g.aperturas).toHaveLength(2)
   })
 })

@@ -7,6 +7,9 @@ import { calcularResumen } from '@/lib/calculator'
 import { getParametros } from '@/lib/parametros'
 import { brandDesdeTenant } from '@/lib/branding'
 import { getTenantPorId } from '@/lib/tenant'
+import { calculoParaPlanos } from '@/lib/calculo-servicio'
+import { geometriaDesdeCalculo } from '@/lib/cad/geometry'
+import type { Calculo } from '@/lib/calculo/estructura'
 
 export interface R04Resultado {
   proyecto: typeof proyectos.$inferSelect
@@ -74,6 +77,13 @@ export async function construirR04(proyectoId: string): Promise<R04Resultado | n
     condiciones_pago: '30% Anticipo - 70% Avance',
   }
 
-  const buffer = await generarR04PDF(payloadR04, itemsData, emisor, dt)
+  // El plano sale del cálculo cuando lo hay, igual que el modelo de Tekla: el
+  // cliente tiene que ver los pórticos que se calcularon. Si leerlo falla, el
+  // presupuesto sale igual con el esquema de los datos técnicos.
+  const fila = await calculoParaPlanos(proyecto.tenantId, proyecto.id).catch(() => undefined)
+  const g = (fila?.resultado as Calculo | undefined)?.geometria
+  const geoCalculo = g ? geometriaDesdeCalculo(g, dt ?? null) : null
+
+  const buffer = await generarR04PDF(payloadR04, itemsData, emisor, dt, geoCalculo)
   return { proyecto, buffer, filename: `R04-${proyecto.codigo}.pdf`, resumen }
 }

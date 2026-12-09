@@ -2,7 +2,7 @@ import React from 'react'
 import { Document, Page, Text, View, StyleSheet, renderToBuffer, Image } from '@react-pdf/renderer'
 import type { EmisorPDF } from '@/lib/pdf-emisor'
 import { PlanoEstructura } from '@/lib/plano-estructura'
-import { buildGeometria } from '@/lib/cad/geometry'
+import { buildGeometria, type NaveGeometria } from '@/lib/cad/geometry'
 import type { DatosTecnicosRow } from '@/db/schema'
 
 // El presupuesto lo firma una empresa concreta (multi-tenant): sus datos y su
@@ -26,14 +26,19 @@ export async function generarR04PDF(
   // tiene cargados no hay nave que dibujar, y el presupuesto sale igual con
   // su única hoja en lugar de con un esquema inventado.
   datosTecnicos?: Partial<DatosTecnicosRow> | null,
+  // La geometría del cálculo estructural, cuando lo hay. Manda sobre la de
+  // los datos técnicos: el plano tiene que mostrar los pórticos que se
+  // calcularon, no los que reparte buildGeometria cada 6 m.
+  geometriaCalculada?: NaveGeometria | null,
 ) {
   const styles = crearEstilos(emisor)
   // Sin luz, largo y altura no hay plano: buildGeometria rellenaría con sus
   // valores por defecto y el cliente recibiría las cotas de una nave que
   // nadie cotizó.
-  const geo = datosTecnicos?.ancho && datosTecnicos?.largo && datosTecnicos?.alturaLibre
-    ? buildGeometria(datosTecnicos)
-    : null
+  const geo = geometriaCalculada
+    ?? (datosTecnicos?.ancho && datosTecnicos?.largo && datosTecnicos?.alturaLibre
+      ? buildGeometria(datosTecnicos)
+      : null)
   const MARCA = emisor.colorMarca
   const ACENTO = emisor.colorAcento
   // Agrupar items por rubro

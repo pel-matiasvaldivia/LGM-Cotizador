@@ -7,6 +7,7 @@
 
 import { randomBytes } from 'node:crypto'
 import type { CadMeta } from './dxf'
+import { comprimirGuid } from './ifc-estructural'
 import type { Miembro, NaveGeometria, Punto } from './geometry'
 
 // ─── Utilidades de vector ──────────────────────────────────────────
@@ -29,13 +30,11 @@ function r(v: number): string {
   return Number.isInteger(x) ? `${x}.` : `${x}`
 }
 
-// GUID IFC: 22 caracteres del alfabeto base64 propio de IFC.
-const IFC64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'
+// GUID IFC al azar, bien codificado (ver comprimirGuid). Éste es el modelo
+// volumétrico, el que se exporta cuando todavía no hay cálculo: no tiene
+// piezas que reconocer entre versiones, así que no necesita GUID estables.
 function ifcGuid(): string {
-  const bytes = randomBytes(22)
-  let s = ''
-  for (let i = 0; i < 22; i++) s += IFC64[bytes[i] % 64]
-  return s
+  return comprimirGuid(randomBytes(16))
 }
 
 // Perfiles (m): [ancho, alto] de la sección rectangular por tipo de miembro.

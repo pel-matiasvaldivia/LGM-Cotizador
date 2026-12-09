@@ -69,14 +69,52 @@ function pendientePorTipologia(tipologia: string | null | undefined): number {
   return 0.1 // alveolar y por defecto
 }
 
+/**
+ * La geometría tal como la calculó el motor estructural.
+ *
+ * Es la que corresponde usar siempre que haya cálculo: `buildGeometria`
+ * reparte los pórticos cada 6 m y saca la pendiente de la tipología, y el
+ * cálculo usa su propia separación y su propia pendiente. Si el plano del
+ * presupuesto o el DXF salieran de `buildGeometria`, podrían mostrar 9
+ * pórticos donde el ingeniero verificó 11.
+ */
+export function geometriaDesdeCalculo(
+  g: { luz: number; largo: number; alturaAlero: number; pendientePct: number; cantidadPorticos: number },
+  dt: Partial<DatosTecnicosRow> | null,
+): NaveGeometria {
+  return armar(
+    {
+      ancho: redondear(g.luz),
+      largo: redondear(g.largo),
+      altura: redondear(g.alturaAlero),
+      pendiente: g.pendientePct / 100,
+      nBahias: Math.max(1, g.cantidadPorticos - 1),
+    },
+    dt,
+  )
+}
+
 export function buildGeometria(dt: Partial<DatosTecnicosRow> | null): NaveGeometria {
-  const ancho = dim(dt?.ancho, 20)
   const largo = dim(dt?.largo, 50)
-  const altura = dim(dt?.alturaLibre, 8)
-  const pendiente = pendientePorTipologia(dt?.tipologia)
+  return armar(
+    {
+      ancho: dim(dt?.ancho, 20),
+      largo,
+      altura: dim(dt?.alturaLibre, 8),
+      pendiente: pendientePorTipologia(dt?.tipologia),
+      nBahias: Math.max(1, Math.round(largo / BAHIA_OBJETIVO)),
+    },
+    dt,
+  )
+}
+
+function armar(
+  base: { ancho: number; largo: number; altura: number; pendiente: number; nBahias: number },
+  dt: Partial<DatosTecnicosRow> | null,
+): NaveGeometria {
+  const { ancho, largo, altura, pendiente, nBahias } = base
   const cumbrera = redondear(altura + (ancho / 2) * pendiente)
 
-  const nBahias = Math.max(1, Math.round(largo / BAHIA_OBJETIVO))
   const separacionBahia = redondear(largo / nBahias)
   const ejesX = Array.from({ length: nBahias + 1 }, (_, i) => redondear(i * separacionBahia))
 
