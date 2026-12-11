@@ -49,15 +49,23 @@ manda al cotizador.
 ## Instalación
 
 Requisitos en la PC: Windows, Tekla Structures, y para compilar el
-[SDK de .NET](https://dotnet.microsoft.com/download) (o Visual Studio).
+[SDK de .NET 8](https://dotnet.microsoft.com/download) (o Visual Studio).
+No hace falta el Developer Pack de .NET Framework 4.8: el proyecto trae sus
+ensamblados de referencia por NuGet.
 
-1. **Compilar** con la misma versión de Tekla que está instalada (los paquetes
-   NuGet de Tekla tienen que coincidir con el programa):
+1. **Compilar** contra el Tekla instalado (misma versión que el programa).
+   Lo más simple es usar sus propias DLL:
 
    ```
    cd conector-tekla
-   dotnet build -c Release -p:TeklaVersion=2024.0.0
+   dotnet build -c Release -p:TeklaBin="C:\Program Files\Tekla Structures\2026.0\bin"
    ```
+
+   También se puede con los paquetes NuGet de Trimble, si existen para esa
+   versión: `dotnet build -c Release -p:TeklaVersion=2026.0.0`.
+
+   Correr el conector **sin** "Ejecutar como administrador" y con el mismo
+   usuario de Windows que tiene Tekla abierto: si no, la API no se conecta.
 
    El ejecutable queda en `bin/Release/net48/ConectorTekla.exe`.
 
