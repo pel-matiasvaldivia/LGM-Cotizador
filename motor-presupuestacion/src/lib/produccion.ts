@@ -241,6 +241,9 @@ export interface LineaMaterial {
   cantidad: number
   /** Existencia que traía la exportación del ERP, si venía confiable. */
   stock?: number | null
+  /** Largo y peso de cada pieza, cuando se conocen (cálculo, Tekla). */
+  largoMm?: number | null
+  pesoUnitarioKg?: number | null
 }
 
 /**
@@ -252,7 +255,7 @@ export interface LineaMaterial {
 export async function cargarMateriales(
   orden: OrdenProduccion,
   lineas: LineaMaterial[],
-  origen: 'flexxus' | 'explosion' | 'manual',
+  origen: 'flexxus' | 'explosion' | 'tekla' | 'manual',
   usuario: Usuario,
 ): Promise<number> {
   requireSector(usuario, 'oficina_tecnica')
@@ -295,6 +298,8 @@ export async function cargarMateriales(
       unidad: l.unidad.slice(0, 20),
       cantidadRequerida: l.cantidad,
       stockErp: l.stock ?? null,
+      largoMm: l.largoMm ?? null,
+      pesoUnitarioKg: l.pesoUnitarioKg ?? null,
       origen,
       orden: base + i,
     })),

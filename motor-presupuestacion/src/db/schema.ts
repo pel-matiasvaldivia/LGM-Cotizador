@@ -507,7 +507,7 @@ export const materialesOrden = pgTable('materiales_orden', {
   estado: text('estado', {
     enum: ['pendiente', 'disponible', 'faltante', 'pedido', 'recibido'],
   }).notNull().default('pendiente'),
-  origen: text('origen', { enum: ['flexxus', 'explosion', 'calculo', 'manual'] }).notNull().default('flexxus'),
+  origen: text('origen', { enum: ['flexxus', 'explosion', 'calculo', 'tekla', 'manual'] }).notNull().default('flexxus'),
   // Cuando lo propuso el motor: de qué obra se escaló y con qué factor, para
   // poder explicar de dónde salió cada cantidad.
   obraReferenciaId: uuid('obra_referencia_id').references(() => obrasReferencia.id, { onDelete: 'set null' }),
@@ -923,6 +923,51 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
 export const tenantDominiosRelations = relations(tenantDominios, ({ one }) => ({
   tenant: one(tenants, { fields: [tenantDominios.tenantId], references: [tenants.id] }),
 }))
+
+// ─── Tekla Structures ──────────────────────────────────────────
+// Token del conector que corre en la PC de oficina técnica (sólo el hash).
+export const teklaTokens = pgTable('tekla_tokens', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  nombre: text('nombre').notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  prefijo: text('prefijo').notNull(),
+  creadoPor: uuid('creado_por').references(() => usuarios.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  ultimoUsoAt: timestamp('ultimo_uso_at', { withTimezone: true }),
+  revocadoAt: timestamp('revocado_at', { withTimezone: true }),
+})
+
+export const ESTADOS_TEKLA = ['pendiente', 'en_proceso', 'completado', 'error', 'cancelado'] as const
+
+// Un pedido de dibujo: el modelo que se mandó y lo que volvió de Tekla.
+export const teklaTrabajos = pgTable('tekla_trabajos', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  proyectoId: uuid('proyecto_id').notNull().references(() => proyectos.id, { onDelete: 'cascade' }),
+  calculoId: uuid('calculo_id').references(() => calculosEstructura.id, { onDelete: 'set null' }),
+  calculoVersion: integer('calculo_version'),
+  estado: text('estado', { enum: ESTADOS_TEKLA }).notNull().default('pendiente'),
+  modelo: jsonb('modelo').notNull(),
+  solicitadoPor: uuid('solicitado_por').references(() => usuarios.id, { onDelete: 'set null' }),
+  tokenId: uuid('token_id').references(() => teklaTokens.id, { onDelete: 'set null' }),
+  tomadoAt: timestamp('tomado_at', { withTimezone: true }),
+  completadoAt: timestamp('completado_at', { withTimezone: true }),
+  error: text('error'),
+  tekla: jsonb('tekla'),
+  piezas: jsonb('piezas'),
+  despiece: jsonb('despiece'),
+  resumen: jsonb('resumen'),
+  cambios: jsonb('cambios'),
+  aplicadoAt: timestamp('aplicado_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('tekla_trabajos_proyecto_idx').on(t.proyectoId)])
+
+export const teklaTrabajosRelations = relations(teklaTrabajos, ({ one }) => ({
+  proyecto: one(proyectos, { fields: [teklaTrabajos.proyectoId], references: [proyectos.id] }),
+}))
+
+export type TeklaTrabajo = typeof teklaTrabajos.$inferSelect
 
 // ─── Row types ─────────────────────────────────────────────────
 

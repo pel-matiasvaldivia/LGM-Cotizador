@@ -100,6 +100,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
           )}
           {user.rol === 'admin' && (
             <Link
+              href="/configuracion/tekla"
+              className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
+            >
+              Tekla
+            </Link>
+          )}
+          {user.rol === 'admin' && (
+            <Link
               href="/configuracion/importar"
               className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
             >

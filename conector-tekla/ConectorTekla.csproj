@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Conector entre el cotizador y Tekla Structures.
+
+    La API de Tekla (Tekla Open API) es .NET Framework y sólo funciona en la PC
+    donde Tekla está instalado y abierto. Hay que compilar contra la MISMA
+    versión que el Tekla instalado, de una de estas dos formas:
+
+    1) Con las DLL del Tekla instalado (recomendado, no depende de NuGet):
+         dotnet build -c Release -p:TeklaBin="C:\Program Files\Tekla Structures\2026.0\bin"
+
+    2) Con los paquetes NuGet de Trimble, si existen para esa versión:
+         dotnet build -c Release -p:TeklaVersion=2026.0.0
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>ConectorTekla</AssemblyName>
+    <RootNamespace>ConectorTekla</RootNamespace>
+    <TeklaVersion Condition="'$(TeklaVersion)' == ''">2026.0.0</TeklaVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <!-- Compila contra .NET Framework 4.8 sin instalar el Developer Pack. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Opción 1: las DLL del Tekla instalado. Se copian al lado del .exe: el
+       programa las carga de ahí y ellas se conectan con el Tekla abierto. -->
+  <ItemGroup Condition="'$(TeklaBin)' != ''">
+    <Reference Include="Tekla.Structures" Condition="Exists('$(TeklaBin)\Tekla.Structures.dll')">
+      <HintPath>$(TeklaBin)\Tekla.Structures.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Model" Condition="Exists('$(TeklaBin)\Tekla.Structures.Model.dll')">
+      <HintPath>$(TeklaBin)\Tekla.Structures.Model.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Catalogs" Condition="Exists('$(TeklaBin)\Tekla.Structures.Catalogs.dll')">
+      <HintPath>$(TeklaBin)\Tekla.Structures.Catalogs.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Datatype" Condition="Exists('$(TeklaBin)\Tekla.Structures.Datatype.dll')">
+      <HintPath>$(TeklaBin)\Tekla.Structures.Datatype.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Opción 2: paquetes NuGet de Trimble. -->
+  <ItemGroup Condition="'$(TeklaBin)' == ''">
+    <PackageReference Include="Tekla.Structures.Model" Version="$(TeklaVersion)" />
+    <PackageReference Include="Tekla.Structures.Catalogs" Version="$(TeklaVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="appsettings.ejemplo.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
