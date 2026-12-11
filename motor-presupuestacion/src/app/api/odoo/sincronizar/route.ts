@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { db } from '@/db'
 import { proyectos, sincronizacionesOdoo } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { requireTenant } from '@/lib/tenant'
@@ -23,7 +23,7 @@ import { sincronizarProyecto } from '@/lib/odoo/sincronizacion'
 // proyectos que existían antes de que esto existiera.
 
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['admin', 'comercial'])
+  await requireVista('ventas')
 
   const body = await req.json().catch(() => ({}))
 
@@ -71,7 +71,7 @@ export const POST = withErrorHandling(async (req: Request) => {
 
 /** Lo último que se intentó: la lista de lo que falta mandar al ERP. */
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['admin', 'comercial'])
+  await requireVista('ventas')
   const tenant = await requireTenant()
 
   const url = new URL(req.url)

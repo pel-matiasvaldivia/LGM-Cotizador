@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { datosTecnicos } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { buildGeometria, geometriaDesdeCalculo } from '@/lib/cad/geometry'
@@ -30,7 +30,7 @@ import type { Calculo } from '@/lib/calculo/estructura'
 // salen como antes —un esquema volumétrico— y el IFC lo dice en el nombre:
 // no sirve para hacer planos de taller.
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('calculo')
 
   const url = new URL(req.url)
   const proyectoId = url.searchParams.get('proyectoId')

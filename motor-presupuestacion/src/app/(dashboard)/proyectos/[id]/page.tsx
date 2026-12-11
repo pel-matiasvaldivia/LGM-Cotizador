@@ -1,5 +1,5 @@
 import { asc, desc, eq } from 'drizzle-orm'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { db } from '@/db'
 import { datosTecnicos, documentosProyecto, presupuestoBaseItems } from '@/db/schema'
 import { contratoToRow, datosTecnicosToRow, itemToRow, ordenToRow, proyectoToRow } from '@/lib/serializers'
@@ -9,6 +9,8 @@ import { calcularResumen } from '@/lib/calculator'
 import { getParametros } from '@/lib/parametros'
 import { proyectoDelTenant } from '@/lib/scope'
 import ProyectoDetalle from '@/components/comercial/ProyectoDetalle'
+import { getCurrentUser } from '@/lib/auth'
+import { inicioDe, puedeVerProyecto, vistasDe } from '@/lib/permisos'
 
 export default async function ProyectoDetallePage({
   params,
@@ -18,20 +20,31 @@ export default async function ProyectoDetallePage({
   const { id } = await params
   if (!isUuid(id)) notFound()
 
+  // Qué parte de la ficha ve cada uno: sin 'ventas' no viajan al navegador ni
+  // los costos ni los precios, aunque la pantalla no los muestre.
+  const user = await getCurrentUser()
+  if (!user) redirect('/login')
+  if (!puedeVerProyecto(user)) redirect(inicioDe(user))
+  const vistas = vistasDe(user)
+  const vende = vistas.includes('ventas')
+
   // El proyecto de otra empresa, para este dominio, no existe.
   const proyecto = await proyectoDelTenant(id)
   if (!proyecto) notFound()
 
   const dt = await db.query.datosTecnicos.findFirst({ where: eq(datosTecnicos.proyectoId, id) })
 
-  const items = await db.query.presupuestoBaseItems.findMany({
-    where: eq(presupuestoBaseItems.proyectoId, id),
-    with: { rubro: true, subrubro: true },
-    orderBy: asc(presupuestoBaseItems.orden),
-  })
+  const items = vende
+    ? await db.query.presupuestoBaseItems.findMany({
+        where: eq(presupuestoBaseItems.proyectoId, id),
+        with: { rubro: true, subrubro: true },
+        orderBy: asc(presupuestoBaseItems.orden),
+      })
+    : []
 
-  const parametros = await getParametros(proyecto.tenantId)
-  const resumen = calcularResumen(items, parametros, dt?.superficie ?? 0, proyecto.ubicacion)
+  const resumen = vende
+    ? calcularResumen(items, await getParametros(proyecto.tenantId), dt?.superficie ?? 0, proyecto.ubicacion)
+    : null
 
   // Documentación adjunta por el cliente (sólo metadatos; el contenido se
   // descarga bajo demanda desde /api/documentos).
@@ -49,7 +62,7 @@ export default async function ProyectoDetallePage({
   }))
 
   // Cierre de la venta: contrato y orden de producción, si ya existen.
-  const contrato = await getContrato(id)
+  const contrato = vende ? await getContrato(id) : null
   const orden = await getOrdenProduccion(id)
 
   return (
@@ -61,6 +74,7 @@ export default async function ProyectoDetallePage({
       documentos={documentos}
       initialContrato={contrato ? contratoToRow(contrato) : null}
       initialOrden={orden ? ordenToRow(orden) : null}
+      vistas={vistas}
     />
   )
 }

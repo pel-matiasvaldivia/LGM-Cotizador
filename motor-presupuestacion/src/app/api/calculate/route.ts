@@ -4,7 +4,7 @@ import { db } from '@/db'
 import { datosTecnicos as datosTecnicosTable, presupuestoBaseItems } from '@/db/schema'
 import { calcularBase0, calcularResumen } from '@/lib/calculator'
 import { getParametros } from '@/lib/parametros'
-import { requireUser } from '@/lib/auth'
+import { requireUser, exigirVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { exigirVerificado } from '@/lib/verificacion'
@@ -12,6 +12,7 @@ import { itemToRow } from '@/lib/serializers'
 
 export const POST = withErrorHandling(async (req: Request) => {
   const user = await requireUser()
+  exigirVista(user, 'ventas')
 
   const { proyectoId, datosTecnicos } = await req.json()
   if (!isUuid(proyectoId) || !datosTecnicos) {

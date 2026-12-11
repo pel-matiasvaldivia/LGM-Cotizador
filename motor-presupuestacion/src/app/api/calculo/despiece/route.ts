@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireOrdenDelProyecto } from '@/lib/scope'
 import { requireTenant } from '@/lib/tenant'
@@ -16,7 +16,7 @@ import { despieceDelCalculo } from '@/lib/calculo-servicio'
 // revisó es exactamente lo que este circuito existe para evitar.
 
 export const GET = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
   requireSector(user, 'oficina_tecnica')
   const tenant = await requireTenant()
 
@@ -44,7 +44,7 @@ export const GET = withErrorHandling(async (req: Request) => {
 })
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
   const tenant = await requireTenant()
 
   const body = await req.json().catch(() => ({})) as Record<string, unknown>

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { calculoParaPlanos } from '@/lib/calculo-servicio'
@@ -16,7 +16,7 @@ import type { Calculo } from '@/lib/calculo/estructura'
 // es la misma que lleva el IFC: lo que esta lista dice que cambió es lo mismo
 // que Tekla marca al actualizar el modelo.
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('calculo')
 
   const url = new URL(req.url)
   const proyectoId = url.searchParams.get('proyectoId')

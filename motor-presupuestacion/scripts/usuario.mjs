@@ -58,7 +58,13 @@ async function main() {
   const tenant = await resolverTenant(pool)
 
   const { rowCount } = await pool.query(
-    `UPDATE usuarios SET password_hash = $3, rol = $4, nombre = $5
+    // Personal sin sector no ve nada (src/lib/permisos.ts): si no tenía
+    // ninguno, queda en comercial. Los sectores se ajustan desde el panel.
+    `UPDATE usuarios SET password_hash = $3, rol = $4, nombre = $5,
+            sectores = CASE
+              WHEN $4 = 'cliente' THEN '[]'::jsonb
+              WHEN $4 = 'comercial' AND jsonb_array_length(sectores) = 0 THEN '["comercial"]'::jsonb
+              ELSE sectores END
      WHERE tenant_id = $1 AND email = $2`,
     [tenant.id, email, hashPassword(password), rol, nombre]
   )
@@ -67,9 +73,9 @@ async function main() {
     console.log(`✓ Usuario actualizado en "${tenant.slug}": ${email} (rol: ${rol})`)
   } else {
     await pool.query(
-      `INSERT INTO usuarios (tenant_id, email, password_hash, nombre, rol, email_verificado_at)
-       VALUES ($1, $2, $3, $4, $5, now())`,
-      [tenant.id, email, hashPassword(password), nombre, rol]
+      `INSERT INTO usuarios (tenant_id, email, password_hash, nombre, rol, sectores, email_verificado_at)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, now())`,
+      [tenant.id, email, hashPassword(password), nombre, rol, rol === 'comercial' ? '["comercial"]' : '[]']
     )
     console.log(`✓ Usuario creado en "${tenant.slug}": ${email} (rol: ${rol})`)
   }

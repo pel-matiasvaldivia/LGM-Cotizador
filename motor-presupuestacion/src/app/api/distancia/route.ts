@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { getParametros } from '@/lib/parametros'
 import { calcularDistanciaRuta } from '@/lib/geodistance'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
@@ -9,7 +9,7 @@ import { requireProyecto } from '@/lib/scope'
 // GET /api/distancia?proyectoId=...   (destino = ubicación del proyecto)
 //   ó  /api/distancia?destino=<direccion>
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const url = new URL(req.url)
   const params = await getParametros()

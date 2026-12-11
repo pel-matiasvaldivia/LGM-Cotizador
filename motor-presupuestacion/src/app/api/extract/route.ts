@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { datosTecnicos } from '@/db/schema'
 import { extraerVariablesR09 } from '@/lib/extractor'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const { texto, proyectoId } = await req.json()
   if (!texto) {

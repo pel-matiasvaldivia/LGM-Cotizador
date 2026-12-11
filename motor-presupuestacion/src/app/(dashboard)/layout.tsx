@@ -5,6 +5,8 @@ import LogoutButton from '@/components/auth/LogoutButton'
 import GestionUsuarios from '@/components/admin/GestionUsuarios'
 import BrandLogo from '@/components/branding/BrandLogo'
 import { getBrandActual } from '@/lib/tenant'
+import { inicioDe, vistasDe } from '@/lib/permisos'
+import { NOMBRE_SECTOR } from '@/lib/produccion'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
@@ -17,52 +19,69 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   const displayName = user.nombre || user.email || 'Usuario'
+  // Cada uno ve en el menú sólo lo que le corresponde por sus sectores.
+  const vistas = vistasDe(user)
+  const perfil = user.rol === 'admin'
+    ? 'Administrador'
+    : (user.sectores ?? []).map((s) => NOMBRE_SECTOR[s] ?? s).join(' · ') || 'Sin sector'
   const brand = await getBrandActual()
 
   return (
     <div className="min-h-screen bg-brand-surface flex flex-col">
       <header className="bg-brand-ink text-white px-6 py-4 shadow-md flex items-center justify-between">
-        <Link href="/proyectos" className="font-bold text-lg flex items-center gap-2">
+        <Link href={inicioDe(user)} className="font-bold text-lg flex items-center gap-2">
           <BrandLogo brand={brand} variante="oscuro" alto={32} />
         </Link>
 
         <nav className="flex items-center gap-6">
-          <Link
-            href="/proyectos"
-            className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
-          >
-            Proyectos
-          </Link>
-          <Link
-            href="/produccion"
-            className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
-          >
-            Producción
-          </Link>
-          <Link
-            href="/proyectos/nuevo"
-            className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
-          >
-            Nuevo
-          </Link>
-          <Link
-            href="/configuracion/ratios"
-            className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
-          >
-            Ratios
-          </Link>
-          <Link
-            href="/configuracion/parametros"
-            className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
-          >
-            Parámetros
-          </Link>
-          <Link
-            href="/configuracion/precios"
-            className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
-          >
-            Precios
-          </Link>
+          {vistas.includes('proyectos') && (
+            <Link
+              href="/proyectos"
+              className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
+            >
+              Proyectos
+            </Link>
+          )}
+          {vistas.includes('produccion') && (
+            <Link
+              href="/produccion"
+              className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
+            >
+              Producción
+            </Link>
+          )}
+          {vistas.includes('ventas') && (
+            <Link
+              href="/proyectos/nuevo"
+              className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
+            >
+              Nuevo
+            </Link>
+          )}
+          {vistas.includes('ventas') && (
+            <Link
+              href="/configuracion/ratios"
+              className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
+            >
+              Ratios
+            </Link>
+          )}
+          {vistas.includes('ventas') && (
+            <Link
+              href="/configuracion/parametros"
+              className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
+            >
+              Parámetros
+            </Link>
+          )}
+          {vistas.includes('ventas') && (
+            <Link
+              href="/configuracion/precios"
+              className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
+            >
+              Precios
+            </Link>
+          )}
           {user.rol === 'admin' && (
             <Link
               href="/configuracion/empresa"
@@ -95,7 +114,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className="text-sm font-semibold leading-tight">{displayName}</p>
-            <p className="text-xs text-slate-400 capitalize">{user.rol}</p>
+            <p className="text-xs text-slate-400">{perfil}</p>
           </div>
           <LogoutButton />
         </div>

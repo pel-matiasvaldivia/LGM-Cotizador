@@ -2,7 +2,7 @@ import { and, asc, eq, ilike, or } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { preciosReferencia } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
 
@@ -10,7 +10,7 @@ import { requireTenant } from '@/lib/tenant'
 // Biblioteca de precios de referencia para consulta del comercial al editar una
 // cotización. Búsqueda por texto (descripción/código) y filtro por categoría.
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const url = new URL(req.url)
   const q = (url.searchParams.get('q') || '').trim()

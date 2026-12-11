@@ -2,7 +2,7 @@ import { asc, eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { datosTecnicos as datosTecnicosTable, presupuestoBaseItems } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireItem, requireProyecto } from '@/lib/scope'
 import { itemToRow } from '@/lib/serializers'
@@ -36,7 +36,7 @@ async function estadoProyecto(proyectoId: string) {
 // POST → agrega un ítem manual al presupuesto (origen 'manual', sobrevive al
 // recálculo). Recibe costos unitarios (por unidad); calcula los totales.
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const body = await req.json()
   const { proyectoId, descripcion, unidad } = body
   if (!isUuid(proyectoId) || !descripcion) {
@@ -92,7 +92,7 @@ export const POST = withErrorHandling(async (req: Request) => {
 // "Recalcular"; para que un ajuste sobreviva, conviene editarlo después del
 // último recálculo (o usar ítems manuales).
 export const PATCH = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const body = await req.json()
   const { id } = body
   if (!isUuid(id)) return NextResponse.json({ error: 'id inválido' }, { status: 400 })
@@ -136,7 +136,7 @@ export const PATCH = withErrorHandling(async (req: Request) => {
 // DELETE ?id=... → elimina un ítem manual. Los ítems 'base0' se regeneran en el
 // recálculo, así que sólo se permite borrar los agregados manualmente.
 export const DELETE = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const id = new URL(req.url).searchParams.get('id')
   if (!isUuid(id)) return NextResponse.json({ error: 'id inválido' }, { status: 400 })
 

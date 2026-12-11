@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import { csvFlexxusDeProyecto, FlexxusError } from '@/lib/flexxus-export'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 
 // POST { proyectoId } → CSV Flexxus (mismo resultado que GET /api/export/flexxus).
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const { proyectoId } = await req.json()
   if (!isUuid(proyectoId)) return NextResponse.json({ error: 'Falta proyectoId' }, { status: 400 })

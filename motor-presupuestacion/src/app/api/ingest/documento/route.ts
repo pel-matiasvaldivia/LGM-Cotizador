@@ -4,7 +4,7 @@ import { db } from '@/db'
 import { ingestas } from '@/db/schema'
 import { extraerVariablesR09DeDocumento } from '@/lib/extractor'
 import { anthropicConfigurado } from '@/lib/anthropic'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
 
@@ -15,7 +15,7 @@ const MAX_BYTES = 15 * 1024 * 1024 // 15 MB
 // Claude. El .docx no se procesa acá: para ese caso, pegar el texto en la
 // opción de ingreso manual.
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const tenant = await requireTenant()
 
   const form = await req.formData().catch(() => null)

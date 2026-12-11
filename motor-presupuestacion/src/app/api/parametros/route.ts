@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { configuracion } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireUser, requireVista } from '@/lib/auth'
 import { requireTenant } from '@/lib/tenant'
 import { getParametros } from '@/lib/parametros'
 import { withErrorHandling } from '@/lib/api-helpers'
@@ -22,7 +22,7 @@ const NUMERICAS = [
 ] as const
 
 export const GET = withErrorHandling(async () => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   return NextResponse.json({ parametros: await getParametros() })
 })
 

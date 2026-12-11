@@ -213,6 +213,9 @@ export async function crearUsuarioDeEmpresa(
       email,
       nombre: String(entrada.nombre || '').trim() || 'Administrador',
       rol,
+      // Un usuario de personal dado de alta desde la plataforma es el que
+      // vende: sin sector no vería nada (ver lib/permisos).
+      sectores: rol === 'comercial' ? ['comercial'] : [],
       passwordHash: await hashPassword(entrada.password),
       // La crea el administrador de la plataforma: no hay nada que confirmar.
       emailVerificadoAt: new Date(),

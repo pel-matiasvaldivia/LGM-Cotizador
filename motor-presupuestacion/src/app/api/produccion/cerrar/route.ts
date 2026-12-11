@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireOrdenDelProyecto } from '@/lib/scope'
 import { cerrarOrden } from '@/lib/produccion'
@@ -8,7 +8,7 @@ import { cerrarOrden } from '@/lib/produccion'
 // obra: la regla la hace cumplir cerrarOrden, no esta ruta.
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId)) {

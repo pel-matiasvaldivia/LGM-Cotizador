@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { proyectos } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 
@@ -10,7 +10,7 @@ import { requireProyecto } from '@/lib/scope'
 // corregir (la dirección exacta de la obra: los clientes rara vez la cargan bien).
 // Sólo comercial/admin. Devuelve el valor actualizado.
 export const PATCH = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const body = await req.json()
   const { proyectoId } = body

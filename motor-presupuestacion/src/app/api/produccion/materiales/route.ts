@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { AuthError } from '@/lib/errors'
 import { requireOrdenDelProyecto } from '@/lib/scope'
@@ -17,7 +17,7 @@ import { leerXlsx } from '@/lib/xlsx-lite'
 const MAX_BYTES = 8 * 1024 * 1024
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
   requireSector(user, 'oficina_tecnica')
 
   const form = await req.formData().catch(() => null)

@@ -4,12 +4,12 @@ import { db } from '@/db'
 import { ingestas } from '@/db/schema'
 import { openai } from '@/lib/openai'
 import { extraerVariablesR09 } from '@/lib/extractor'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
 
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const tenant = await requireTenant()
 
   const formData = await req.formData()

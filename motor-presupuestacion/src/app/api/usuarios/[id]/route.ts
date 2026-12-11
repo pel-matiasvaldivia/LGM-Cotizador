@@ -58,6 +58,14 @@ export const PATCH = withErrorHandling(async (req: Request, ctx: { params: Promi
     cambios.sectores = rolFinal === 'cliente' ? [] : normalizarSectores(body.sectores)
   }
 
+  // Lo que ve el personal depende de su sector: sin ninguno no vería nada.
+  const rolFinal = cambios.rol ?? target.rol
+  const sectoresFinales = rolFinal === 'cliente' ? [] : (cambios.sectores ?? target.sectores ?? [])
+  if (rolFinal === 'cliente') cambios.sectores = []
+  if (rolFinal === 'comercial' && sectoresFinales.length === 0) {
+    return NextResponse.json({ error: 'Elegí al menos un sector: sin sector el usuario no ve nada' }, { status: 400 })
+  }
+
   if (body.password !== undefined && body.password !== '') {
     const password = String(body.password)
     if (password.length < 6) return NextResponse.json({ error: 'La contraseña debe tener al menos 6 caracteres' }, { status: 400 })
