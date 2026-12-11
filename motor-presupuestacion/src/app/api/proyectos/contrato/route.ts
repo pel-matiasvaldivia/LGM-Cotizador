@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createHash } from 'node:crypto'
 import { db } from '@/db'
 import { documentosProyecto } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireUser, requireVista, exigirVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { exigirVerificado } from '@/lib/verificacion'
@@ -37,7 +37,7 @@ function esSuyo(emailProyecto: string | null, emailUsuario: string): boolean {
 }
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('ventas')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId)) {
@@ -55,6 +55,7 @@ export const POST = withErrorHandling(async (req: Request) => {
 
 export const PATCH = withErrorHandling(async (req: Request) => {
   const user = await requireUser()
+  exigirVista(user, 'ventas')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId)) {
@@ -135,6 +136,7 @@ export const PATCH = withErrorHandling(async (req: Request) => {
 
 export const GET = withErrorHandling(async (req: Request) => {
   const user = await requireUser()
+  exigirVista(user, 'ventas')
 
   const proyectoId = new URL(req.url).searchParams.get('proyectoId')
   if (!isUuid(proyectoId)) {

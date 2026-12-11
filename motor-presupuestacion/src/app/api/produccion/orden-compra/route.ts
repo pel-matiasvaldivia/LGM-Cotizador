@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { eq } from 'drizzle-orm'
 import { db } from '@/db'
 import { materialesOrden, ordenesCompra } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { AuthError } from '@/lib/errors'
 import { requireOrdenDelProyecto, requireProyecto } from '@/lib/scope'
@@ -31,7 +31,7 @@ async function ocDelTenant(ocId: string) {
 }
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId)) {
@@ -57,7 +57,7 @@ export const POST = withErrorHandling(async (req: Request) => {
 })
 
 export const PATCH = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.ordenCompraId)) {
@@ -79,7 +79,7 @@ export const PATCH = withErrorHandling(async (req: Request) => {
 })
 
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['admin', 'comercial'])
+  await requireVista('produccion')
 
   const ocId = new URL(req.url).searchParams.get('ordenCompraId')
   if (!isUuid(ocId)) {

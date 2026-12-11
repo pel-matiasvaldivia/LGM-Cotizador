@@ -539,6 +539,14 @@ export function calcular(o: OpcionesCalculo): Calculo {
   const g = derivar(o.geometria)
   const acero = ACEROS[o.aceroPortico] ?? ACEROS['F-24']
   const advertencias: string[] = []
+
+  if (Math.abs(g.separacionPorticos - g.separacionPedida) > 0.001) {
+    advertencias.push(
+      `Se pidieron pórticos cada ${g.separacionPedida.toFixed(2)} m, pero ${g.largo} m no se `
+      + `divide en vanos de esa medida: ${g.cantidadPorticos} pórticos quedan cada `
+      + `${g.separacionPorticos.toFixed(2)} m, y con esa separación se calculó todo.`,
+    )
+  }
   const combos = armarCombinaciones(o.factorViento)
   const listaPortico = candidatas(o.familiasPortico)
 

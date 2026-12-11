@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { construirR04 } from '@/lib/pdf-r04'
-import { requireUser } from '@/lib/auth'
+import { requireUser, exigirVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { exigirVerificado } from '@/lib/verificacion'
 
 export const GET = withErrorHandling(async (req: Request) => {
   const user = await requireUser()
+  exigirVista(user, 'ventas')
 
   const url = new URL(req.url)
   const proyectoId = url.searchParams.get('proyectoId')

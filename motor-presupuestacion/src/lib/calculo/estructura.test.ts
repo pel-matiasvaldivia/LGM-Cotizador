@@ -25,7 +25,27 @@ describe('el cálculo de una nave real', () => {
 
   it('verifica con el catálogo de los proveedores', () => {
     expect(c.verifica).toBe(true)
-    expect(c.advertencias).toEqual([])
+    // La única advertencia es la de la separación: 61,6 m no se divide en
+    // vanos de 6 m, y los 11 pórticos quedan cada 6,16 m.
+    expect(c.advertencias).toHaveLength(1)
+    expect(c.advertencias[0]).toMatch(/quedan cada 6.16 m/)
+  })
+
+  it('calcula con la separación que resulta, no con la pedida', () => {
+    // Antes calculaba las correas con 6,00 m de luz donde había 6,16, y las
+    // mandaba a cortar de 6000 mm para vanos de 6160.
+    expect(c.geometria.cantidadPorticos).toBe(11)
+    expect(c.geometria.separacionPorticos).toBeCloseTo(6.16, 6)
+    const correa = c.elementos.find((e) => e.rol === 'Correa de cubierta')!
+    expect(correa.largoMm).toBe(6160)
+    const diagonal = c.elementos.find((e) => e.rol === 'Diagonal de cruz de San Andrés')!
+    expect(diagonal.largoMm).toBe(Math.round(Math.hypot(6.16, 8) * 1000))
+  })
+
+  it('una separación que divide el largo no genera advertencia', () => {
+    const exacta = correr({ largo: 60 })
+    expect(exacta.advertencias.some((a) => /no se divide/.test(a))).toBe(false)
+    expect(exacta.geometria.separacionPorticos).toBe(6)
   })
 
   it('da un consumo de acero del orden del de una nave industrial', () => {

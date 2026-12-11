@@ -2,7 +2,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { ratiosCostos, rubros, subrubros } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { getParametros } from '@/lib/parametros'
 import { requireTenant } from '@/lib/tenant'
@@ -21,7 +21,7 @@ function subrubrosDeTenant(tenantId: string) {
 // Flexxus), con el costo desglosado en Material / Mano de obra (USD) y el tipo
 // de cambio vigente para mostrar/editar los equivalentes en ARS.
 export const GET = withErrorHandling(async () => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const tenant = await requireTenant()
 
   const [ratios, params] = await Promise.all([
@@ -92,7 +92,7 @@ export const GET = withErrorHandling(async () => {
 // POST → crea un subrubro nuevo (con su ratio) bajo un rubro existente. Permite
 // separar un rubro en tantos subrubros como haga falta, cada uno con su línea.
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const body = await req.json()
   const { rubroId } = body
@@ -134,7 +134,7 @@ const CAMPOS_NUMERICOS = ['ratio_cantidad', 'precio_material_usd', 'precio_mo_us
 type CampoNum = (typeof CAMPOS_NUMERICOS)[number]
 
 export const PATCH = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const { id, field, value } = await req.json()
   if (!isUuid(id)) return NextResponse.json({ error: 'id inválido' }, { status: 400 })
@@ -178,7 +178,7 @@ export const PATCH = withErrorHandling(async (req: Request) => {
 
 // DELETE ?id=ratioId → elimina el subrubro (y su ratio, por cascada).
 export const DELETE = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const id = new URL(req.url).searchParams.get('id')
   if (!isUuid(id)) return NextResponse.json({ error: 'id inválido' }, { status: 400 })
 

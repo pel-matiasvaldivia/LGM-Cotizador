@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireOrdenDelProyecto } from '@/lib/scope'
 import { leerCircuito, verificarStock, type VerificacionLinea } from '@/lib/produccion'
@@ -10,7 +10,7 @@ import { materialToRow } from '@/lib/serializers'
 // cuánto hay que comprar.
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId)) {

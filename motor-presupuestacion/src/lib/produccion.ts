@@ -17,22 +17,23 @@ import { db } from '@/db'
 import {
   bitacoraOrden, despachoItems, despachos, materialesOrden, ordenesCompra, ordenesCompraItems,
   ordenesProduccion, partesFabricacion, proyectos, recepcionesMaterial,
-  SECTORES,
+  SECTORES, SECTORES_CIRCUITO,
   type Despacho, type DespachoItem, type EtapaProduccion, type MaterialOrden, type OrdenCompra,
-  type OrdenCompraItem, type OrdenProduccion, type ParteFabricacion, type Sector, type Usuario,
+  type OrdenCompraItem, type OrdenProduccion, type ParteFabricacion, type Sector, type SectorCircuito, type Usuario,
 } from '@/db/schema'
 import { AuthError } from '@/lib/errors'
 
-export { SECTORES }
+export { SECTORES, SECTORES_CIRCUITO }
 
 export const NOMBRE_SECTOR: Record<Sector, string> = {
+  comercial: 'Comercial',
   oficina_tecnica: 'Oficina técnica',
   abastecimiento: 'Abastecimiento',
   taller: 'Taller',
   logistica: 'Logística y obra',
 }
 
-export const ETAPAS: ReadonlyArray<{ clave: EtapaProduccion; titulo: string; sector: Sector | null }> = [
+export const ETAPAS: ReadonlyArray<{ clave: EtapaProduccion; titulo: string; sector: SectorCircuito | null }> = [
   { clave: 'materiales', titulo: 'Despiece de materiales', sector: 'oficina_tecnica' },
   { clave: 'verificacion', titulo: 'Verificación de stock', sector: 'abastecimiento' },
   { clave: 'compras', titulo: 'Compra de faltantes', sector: 'abastecimiento' },

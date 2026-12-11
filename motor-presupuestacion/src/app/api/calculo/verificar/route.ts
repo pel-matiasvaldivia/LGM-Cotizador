@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
 import { rechazar, verificar } from '@/lib/calculo-servicio'
@@ -15,7 +15,7 @@ import { rechazar, verificar } from '@/lib/calculo-servicio'
 // dijo que ese perfil servía.
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('calculo')
   const tenant = await requireTenant()
 
   const body = await req.json().catch(() => ({})) as Record<string, unknown>

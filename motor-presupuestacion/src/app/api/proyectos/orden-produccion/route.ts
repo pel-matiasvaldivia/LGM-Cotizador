@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { AuthError } from '@/lib/errors'
@@ -20,7 +20,7 @@ import { ordenToRow } from '@/lib/serializers'
 // el cliente, sólo el staff.
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('ventas')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId)) {
@@ -36,7 +36,7 @@ export const POST = withErrorHandling(async (req: Request) => {
 })
 
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['admin', 'comercial'])
+  await requireVista('ventas')
 
   const proyectoId = new URL(req.url).searchParams.get('proyectoId')
   if (!isUuid(proyectoId)) {

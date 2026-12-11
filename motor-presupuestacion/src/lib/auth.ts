@@ -6,6 +6,7 @@ import { sesiones, usuarios, type Usuario } from '@/db/schema'
 import { SESSION_COOKIE } from '@/lib/auth-constants'
 import { AuthError } from '@/lib/errors'
 import { getTenant } from '@/lib/tenant'
+import { NOMBRE_VISTA, puedeVer, type Vista } from '@/lib/permisos'
 
 export { SESSION_COOKIE }
 export { AuthError }
@@ -82,6 +83,21 @@ export async function requireUser(roles?: Array<Usuario['rol']>): Promise<Usuari
   if (!user) throw new AuthError('No autenticado', 401)
   if (roles && !roles.includes(user.rol)) throw new AuthError('Sin permisos', 403)
   return user
+}
+
+// Para Route Handlers del personal: además del rol, el sector tiene que darle
+// acceso a esa parte del sistema (ver lib/permisos).
+export async function requireVista(vista: Vista): Promise<Usuario> {
+  const user = await requireUser(['admin', 'comercial'])
+  exigirVista(user, vista)
+  return user
+}
+
+/** Igual que requireVista pero sobre un usuario ya leído. Los clientes pasan:
+ *  sus rutas tienen sus propios controles (sólo su proyecto). */
+export function exigirVista(user: Usuario, vista: Vista): void {
+  if (user.rol === 'cliente') return
+  if (!puedeVer(user, vista)) throw new AuthError(`Sin acceso a ${NOMBRE_VISTA[vista]}`, 403)
 }
 
 // Busca por email DENTRO de la empresa del dominio: el mismo email puede ser

@@ -12,21 +12,31 @@ type Usuario = {
   created_at: string
 }
 
-// Sectores del circuito de producción. El rol decide a qué parte del sistema
-// entra el usuario; el sector, qué pasos del circuito puede dar.
-type Sector = 'oficina_tecnica' | 'abastecimiento' | 'taller' | 'logistica'
-const SECTORES: Sector[] = ['oficina_tecnica', 'abastecimiento', 'taller', 'logistica']
+// Sectores de la empresa. El rol separa al personal de los clientes; el
+// sector decide qué ve cada uno (lib/permisos) y qué pasos del circuito firma.
+type Sector = 'comercial' | 'oficina_tecnica' | 'abastecimiento' | 'taller' | 'logistica'
+const SECTORES: Sector[] = ['comercial', 'oficina_tecnica', 'abastecimiento', 'taller', 'logistica']
 const sectorLabel: Record<Sector, string> = {
+  comercial: 'Comercial',
   oficina_tecnica: 'Oficina técnica',
   abastecimiento: 'Abastecimiento',
   taller: 'Taller',
   logistica: 'Logística y obra',
 }
+// Lo que ve cada sector, para que quien da el alta sepa qué está habilitando.
+// Tiene que coincidir con POR_SECTOR en lib/permisos.
+const sectorVe: Record<Sector, string> = {
+  comercial: 'Proyectos, costos, precios, contrato, cálculo y producción',
+  oficina_tecnica: 'Proyectos sin precios, cálculo, planos y despiece',
+  abastecimiento: 'Producción: stock, compras e ingresos',
+  taller: 'Producción: fabricación',
+  logistica: 'Producción: despacho y obra',
+}
 
 const ROLES: Usuario['rol'][] = ['admin', 'comercial', 'cliente']
 const rolLabel: Record<Usuario['rol'], string> = {
   admin: 'Administrador',
-  comercial: 'Comercial',
+  comercial: 'Personal',
   cliente: 'Cliente',
 }
 const rolColor: Record<Usuario['rol'], string> = {
@@ -234,12 +244,12 @@ export default function GestionUsuarios({ currentUserId }: { currentUserId: stri
                 {form.rol !== 'cliente' && (
                   <div className="mb-3">
                     <p className="text-xs font-semibold text-slate-500 mb-1.5">
-                      Sectores del circuito de producción
-                      {form.rol === 'admin' && ' (el administrador entra a todos igual)'}
+                      Sectores: definen qué ve y qué pasos del circuito firma
+                      {form.rol === 'admin' && ' (el administrador ve todo igual)'}
                     </p>
-                    <div className="flex flex-wrap gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                       {SECTORES.map((sec) => (
-                        <label key={sec} className="flex items-center gap-1.5 text-sm text-brand-ink">
+                        <label key={sec} className="flex items-start gap-2 text-sm text-brand-ink">
                           <input
                             type="checkbox"
                             checked={form.sectores.includes(sec)}
@@ -251,12 +261,20 @@ export default function GestionUsuarios({ currentUserId }: { currentUserId: stri
                                   : form.sectores.filter((s) => s !== sec),
                               })
                             }
-                            className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
+                            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
                           />
-                          {sectorLabel[sec]}
+                          <span>
+                            {sectorLabel[sec]}
+                            <span className="block text-xs text-slate-400">{sectorVe[sec]}</span>
+                          </span>
                         </label>
                       ))}
                     </div>
+                    {form.rol === 'comercial' && form.sectores.length === 0 && (
+                      <p className="mt-2 text-xs text-amber-600">
+                        Elegí al menos un sector: sin sector el usuario no ve nada.
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -288,7 +306,7 @@ export default function GestionUsuarios({ currentUserId }: { currentUserId: stri
                     <thead>
                       <tr className="text-left text-slate-400 border-b border-gray-100">
                         <th className="py-2 pr-3 font-semibold">Usuario</th>
-                        <th className="py-2 px-3 font-semibold">Rol</th>
+                        <th className="py-2 px-3 font-semibold">Perfil</th>
                         <th className="py-2 pl-3 font-semibold text-right">Acciones</th>
                       </tr>
                     </thead>
@@ -304,9 +322,16 @@ export default function GestionUsuarios({ currentUserId }: { currentUserId: stri
                               {rolLabel[u.rol]}
                             </span>
                             {u.sectores?.length > 0 && (
-                              <p className="mt-1 text-xs text-slate-400">
-                                {u.sectores.map((s) => sectorLabel[s]).join(' · ')}
-                              </p>
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {u.sectores.map((s) => (
+                                  <span key={s} className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                    {sectorLabel[s] ?? s}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            {u.rol === 'comercial' && !(u.sectores?.length > 0) && (
+                              <p className="mt-1 text-xs text-amber-600">Sin sector: no ve nada</p>
                             )}
                           </td>
                           <td className="py-2.5 pl-3">

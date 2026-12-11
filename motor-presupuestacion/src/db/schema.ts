@@ -5,7 +5,12 @@ import {
 import { relations, sql } from 'drizzle-orm'
 
 // Los cuatro sectores que intervienen en el circuito de producción.
-export const SECTORES = ['oficina_tecnica', 'abastecimiento', 'taller', 'logistica'] as const
+export const SECTORES_CIRCUITO = ['oficina_tecnica', 'abastecimiento', 'taller', 'logistica'] as const
+export type SectorCircuito = (typeof SECTORES_CIRCUITO)[number]
+
+// Los sectores a los que puede pertenecer el personal: comercial (vende y ve
+// precios) más los del circuito. Deciden qué ve cada uno (ver lib/permisos).
+export const SECTORES = ['comercial', ...SECTORES_CIRCUITO] as const
 export type Sector = (typeof SECTORES)[number]
 
 /** Un tramo del precio: qué porcentaje se paga, contra qué hito y de qué forma. */
@@ -132,8 +137,8 @@ export const usuarios = pgTable('usuarios', {
   passwordHash: text('password_hash').notNull(),
   nombre: text('nombre').notNull().default(''),
   rol: text('rol', { enum: ['admin', 'comercial', 'cliente'] }).notNull().default('cliente'),
-  // Sectores del circuito de producción a los que pertenece. El rol decide a
-  // qué parte del sistema entra; el sector, qué pasos del circuito puede dar.
+  // Sectores a los que pertenece. El rol separa al personal de los clientes;
+  // el sector decide qué ve (lib/permisos) y qué pasos del circuito firma.
   // Una misma persona puede estar en varios: en una PyME quien compra recibe.
   sectores: jsonb('sectores').$type<Sector[]>().notNull().default(sql`'[]'::jsonb`),
   // Administrador de la PLATAFORMA: da de alta empresas, les asigna dominios y

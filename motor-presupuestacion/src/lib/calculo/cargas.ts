@@ -117,20 +117,31 @@ export interface GeometriaDerivada extends GeometriaNave {
   largoFaldon: number
   /** Cantidad de pórticos. */
   cantidadPorticos: number
+  /** La separación que vino pedida, cuando no dividía el largo en vanos iguales. */
+  separacionPedida: number
 }
 
 export function derivar(g: GeometriaNave): GeometriaDerivada {
   const flecha = (g.luz / 2) * (g.pendientePct / 100)
   const theta = (Math.atan(g.pendientePct / 100) * 180) / Math.PI
   const alturaCumbrera = g.alturaAlero + flecha
+  const cantidadPorticos = Math.max(2, Math.round(g.largo / g.separacionPorticos) + 1)
   return {
     ...g,
+    // LA SEPARACIÓN ES LA QUE RESULTA, NO LA PEDIDA. Pedir pórticos cada 6 m en
+    // una nave de 50 m da 9 pórticos, y 9 pórticos en 50 m quedan cada 6,25 m:
+    // ésa es la luz que salva la correa y el ancho que carga cada pórtico.
+    // Seguir usando los 6 m pedidos calculaba las correas con una luz menor
+    // que la real —el momento crece con el cuadrado, un 8,5 % de menos— y
+    // mandaba a cortarlas 25 cm cortas.
+    separacionPorticos: g.largo / (cantidadPorticos - 1),
+    separacionPedida: g.separacionPorticos,
     theta,
     alturaCumbrera,
     // Para cubiertas de menos de 10° el reglamento toma la altura del alero.
     alturaMedia: theta < 10 ? g.alturaAlero : (g.alturaAlero + alturaCumbrera) / 2,
     largoFaldon: Math.hypot(g.luz / 2, flecha),
-    cantidadPorticos: Math.max(2, Math.round(g.largo / g.separacionPorticos) + 1),
+    cantidadPorticos,
   }
 }
 

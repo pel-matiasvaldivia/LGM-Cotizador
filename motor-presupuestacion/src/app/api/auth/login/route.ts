@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { inicioDe } from '@/lib/permisos'
 import { createSession, findUserByEmail } from '@/lib/auth'
 import { verifyPassword } from '@/lib/password'
 import { withErrorHandling } from '@/lib/api-helpers'
@@ -32,6 +33,8 @@ export const POST = withErrorHandling(async (req: Request) => {
   return NextResponse.json({
     success: true,
     rol: user.rol,
+    // La primera pantalla que le toca según sus sectores.
+    inicio: inicioDe(user),
     nombre: user.nombre,
     verificado: estaVerificado(user),
   })

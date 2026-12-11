@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import { csvFlexxusDeProyecto, FlexxusError } from '@/lib/flexxus-export'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 
 // GET /api/export/flexxus?proyectoId=...  → CSV en formato Flexxus
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
 
   const url = new URL(req.url)
   const proyectoId = url.searchParams.get('proyectoId')

@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { proyectos } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireUser, exigirVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireProyecto } from '@/lib/scope'
 import { exigirVerificado } from '@/lib/verificacion'
@@ -25,6 +25,7 @@ type Estado = (typeof ESTADOS)[number]
 //    dispara la coordinación de la reunión con el equipo comercial.
 export const PATCH = withErrorHandling(async (req: Request) => {
   const user = await requireUser()
+  exigirVista(user, 'ventas')
 
   const { proyectoId, estado } = await req.json()
   if (!isUuid(proyectoId)) {

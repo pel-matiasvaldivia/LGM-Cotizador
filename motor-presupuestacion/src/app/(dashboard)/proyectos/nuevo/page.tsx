@@ -1,6 +1,8 @@
 import ProyectoWizardComercial from '@/components/forms/ProyectoWizardComercial'
+import { paginaConVista } from '@/lib/permisos-pagina'
 
-export default function NuevoProyectoPage() {
+export default async function NuevoProyectoPage() {
+  await paginaConVista('ventas')
   return (
     <div className="py-8">
       <div className="max-w-3xl mx-auto px-6 mb-6">

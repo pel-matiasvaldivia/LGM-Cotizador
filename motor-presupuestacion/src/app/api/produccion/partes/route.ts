@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireOrdenDelProyecto } from '@/lib/scope'
 import { actualizarParte, definirPartes, leerCircuito } from '@/lib/produccion'
@@ -14,7 +14,7 @@ import { parteToRow } from '@/lib/serializers'
 const ESTADOS = ['pendiente', 'en_proceso', 'terminada'] as const
 
 export const POST = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId)) {
@@ -41,7 +41,7 @@ export const POST = withErrorHandling(async (req: Request) => {
 })
 
 export const PATCH = withErrorHandling(async (req: Request) => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
 
   const body = await req.json().catch(() => ({}))
   if (!isUuid(body.proyectoId) || !isUuid(body.parteId)) {

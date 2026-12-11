@@ -6,6 +6,8 @@ import { proyectoToRow } from '@/lib/serializers'
 import { requireTenant } from '@/lib/tenant'
 import ProyectosFiltros from '@/components/comercial/ProyectosFiltros'
 import CompartirFormulario from '@/components/comercial/CompartirFormulario'
+import { paginaConVista } from '@/lib/permisos-pagina'
+import { puedeVer } from '@/lib/permisos'
 
 const ESTADOS = ['borrador', 'enviado', 'preaprobado', 'contrato', 'aprobado', 'produccion'] as const
 type Estado = (typeof ESTADOS)[number]
@@ -25,6 +27,10 @@ export default async function ProyectosPage({
   searchParams: Promise<{ q?: string; estado?: string }>
 }) {
   const { q, estado } = await searchParams
+  // Taller, abastecimiento y logística no tienen listado de cotizaciones:
+  // entran por el tablero de producción.
+  const user = await paginaConVista('proyectos')
+  const vende = puedeVer(user, 'ventas')
 
   // Sólo los proyectos de la empresa del dominio.
   const tenant = await requireTenant()
@@ -54,15 +60,17 @@ export default async function ProyectosPage({
             {q ? ` · "${q}"` : ''}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <CompartirFormulario />
-          <Link
-            href="/proyectos/nuevo"
-            className="bg-brand text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-brand-hover transition-all shadow-sm"
-          >
-            + Nuevo proyecto
-          </Link>
-        </div>
+        {vende && (
+          <div className="flex items-center gap-2">
+            <CompartirFormulario />
+            <Link
+              href="/proyectos/nuevo"
+              className="bg-brand text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-brand-hover transition-all shadow-sm"
+            >
+              + Nuevo proyecto
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Filtros (client component) */}

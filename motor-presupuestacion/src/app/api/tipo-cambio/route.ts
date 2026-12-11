@@ -2,12 +2,12 @@ import { and, eq, inArray, sql } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db'
 import { configuracion, ratiosCostos, rubros, subrubros } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
 
 export const GET = withErrorHandling(async () => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const tenant = await requireTenant()
   const config = await db.query.configuracion.findFirst({
     where: and(eq(configuracion.tenantId, tenant.id), eq(configuracion.clave, 'tipo_cambio_usd')),
@@ -17,7 +17,7 @@ export const GET = withErrorHandling(async () => {
 
 // Actualiza el tipo de cambio y recalcula precio_unitario_ars de todos los ratios vigentes
 export const POST = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('ventas')
   const tenant = await requireTenant()
 
   const { tipo_cambio } = await req.json()

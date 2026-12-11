@@ -17,7 +17,7 @@
 // un supuesto de arriostramiento— y la firma de alguien es lo único que
 // convierte un número en un compromiso.
 
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, ne } from 'drizzle-orm'
 import { db } from '@/db'
 import {
   calculosEstructura, datosTecnicos, proyectos, tenants,
@@ -316,6 +316,37 @@ export async function ultimoCalculo(
     where: and(
       eq(calculosEstructura.tenantId, tenantId),
       eq(calculosEstructura.proyectoId, proyectoId),
+    ),
+    orderBy: [desc(calculosEstructura.version)],
+  })
+}
+
+/**
+ * El cálculo del que tienen que salir los planos y el modelo de Tekla.
+ *
+ * Con versión, ésa. Sin versión, el último verificado; y si no hay ninguno, el
+ * último que no fue rechazado, que es el que se está usando para cotizar. Un
+ * rechazado no se usa nunca: el ingeniero dijo que no.
+ */
+export async function calculoParaPlanos(
+  tenantId: string, proyectoId: string, version?: number,
+): Promise<CalculoEstructura | undefined> {
+  if (version !== undefined) {
+    return db.query.calculosEstructura.findFirst({
+      where: and(
+        eq(calculosEstructura.tenantId, tenantId),
+        eq(calculosEstructura.proyectoId, proyectoId),
+        eq(calculosEstructura.version, version),
+      ),
+    })
+  }
+  const verificado = await calculoVerificado(tenantId, proyectoId)
+  if (verificado) return verificado
+  return db.query.calculosEstructura.findFirst({
+    where: and(
+      eq(calculosEstructura.tenantId, tenantId),
+      eq(calculosEstructura.proyectoId, proyectoId),
+      ne(calculosEstructura.estado, 'rechazado'),
     ),
     orderBy: [desc(calculosEstructura.version)],
   })

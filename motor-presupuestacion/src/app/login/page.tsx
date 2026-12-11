@@ -5,6 +5,7 @@ import Link from 'next/link'
 import BrandLogo from '@/components/branding/BrandLogo'
 import DominioNoConfigurado from '@/components/branding/DominioNoConfigurado'
 import { getBrandActual, getTenant } from '@/lib/tenant'
+import { inicioDe } from '@/lib/permisos'
 
 export default async function LoginPage({
   searchParams,
@@ -20,7 +21,7 @@ export default async function LoginPage({
 
   if (user) {
     // Los clientes van a su portal de seguimiento; el equipo interno, al panel.
-    redirect(user.rol === 'cliente' ? '/mi-proyecto' : (params.next || '/proyectos'))
+    redirect(user.rol === 'cliente' ? '/mi-proyecto' : (params.next || inicioDe(user)))
   }
 
   return (

@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { requireDocumento } from '@/lib/scope'
 
 // GET ?id=... → descarga un documento adjunto del proyecto. Sólo comercial/admin.
 export const GET = withErrorHandling(async (req: Request) => {
-  await requireUser(['comercial', 'admin'])
+  await requireVista('proyectos')
 
   const id = new URL(req.url).searchParams.get('id')
   if (!isUuid(id)) return NextResponse.json({ error: 'id inválido' }, { status: 400 })

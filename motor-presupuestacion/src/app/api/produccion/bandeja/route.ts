@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server'
 import { asc, eq } from 'drizzle-orm'
 import { db } from '@/db'
 import { ordenesProduccion } from '@/db/schema'
-import { requireUser } from '@/lib/auth'
+import { requireVista } from '@/lib/auth'
 import { withErrorHandling } from '@/lib/api-helpers'
 import { requireTenant } from '@/lib/tenant'
-import { ETAPAS, NOMBRE_SECTOR, esSector, sincronizarEtapa, SECTORES, tituloEtapa } from '@/lib/produccion'
+import { ETAPAS, NOMBRE_SECTOR, esSector, sincronizarEtapa, SECTORES_CIRCUITO, tituloEtapa } from '@/lib/produccion'
 
 // Tablero del circuito: todas las obras en producción con la etapa en la que
 // están y a qué sector le toca mover. Cada uno entra y ve lo suyo arriba.
@@ -14,7 +14,7 @@ import { ETAPAS, NOMBRE_SECTOR, esSector, sincronizarEtapa, SECTORES, tituloEtap
 // una obra esperando a un sector que ya hizo su parte.
 
 export const GET = withErrorHandling(async () => {
-  const user = await requireUser(['admin', 'comercial'])
+  const user = await requireVista('produccion')
   const tenant = await requireTenant()
 
   const ordenes = await db.query.ordenesProduccion.findMany({
@@ -54,7 +54,7 @@ export const GET = withErrorHandling(async () => {
 
   return NextResponse.json({
     ordenes: filas,
-    mis_sectores: SECTORES.filter((s) => esSector(user, s)),
+    mis_sectores: SECTORES_CIRCUITO.filter((s) => esSector(user, s)),
     etapas: ETAPAS,
   })
 })

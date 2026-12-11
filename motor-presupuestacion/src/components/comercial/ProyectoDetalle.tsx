@@ -7,6 +7,7 @@ import AgregarItemModal from './AgregarItemModal'
 import CierreVenta, { type ContratoRow, type OrdenRow } from './CierreVenta'
 import CircuitoProduccion from '@/components/produccion/CircuitoProduccion'
 import CalculoEstructural from '@/components/produccion/CalculoEstructural'
+import type { Vista } from '@/lib/permisos'
 
 type Tab = 'base0' | 'cliente' | 'estructura'
 
@@ -18,6 +19,7 @@ export default function ProyectoDetalle({
   documentos = [],
   initialContrato = null,
   initialOrden = null,
+  vistas,
 }: {
   proyecto: any
   datosTecnicos: any
@@ -26,8 +28,12 @@ export default function ProyectoDetalle({
   documentos?: any[]
   initialContrato?: ContratoRow | null
   initialOrden?: OrdenRow | null
+  /** Lo que le toca ver a quien mira, según sus sectores (lib/permisos). Sin
+   *  'ventas' el servidor ni siquiera manda los ítems con sus costos. */
+  vistas: Vista[]
 }) {
-  const [tab, setTab] = useState<Tab>('base0')
+  const ve = (v: Vista) => vistas.includes(v)
+  const [tab, setTab] = useState<Tab>(ve('ventas') ? 'base0' : 'estructura')
   const [items, setItems] = useState<any[]>(initialItems)
   const [resumen, setResumen] = useState<any>(initialResumen)
   const [downloading, setDownloading] = useState(false)
@@ -296,7 +302,7 @@ export default function ProyectoDetalle({
       {/* Cabecera */}
       <div className="flex items-start justify-between mb-6">
         <div className="flex items-center gap-4">
-          <Link href="/proyectos" className="text-slate-400 hover:text-brand-ink transition-colors">
+          <Link href={ve('proyectos') ? '/proyectos' : '/produccion'} className="text-slate-400 hover:text-brand-ink transition-colors">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
@@ -313,6 +319,7 @@ export default function ProyectoDetalle({
         </div>
 
         <div className="flex items-center gap-2">
+          {ve('calculo') && (<>
           <button
             onClick={() => handleDownloadCad('dxf')}
             disabled={downloadingCad !== null}
@@ -331,6 +338,8 @@ export default function ProyectoDetalle({
             {downloadingCad === 'ifc' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Box className="w-4 h-4" />}
             Tekla
           </button>
+          </>)}
+          {ve('ventas') && (<>
           <button
             onClick={handleDownloadFlexxus}
             disabled={downloadingFlexxus || items.length === 0}
@@ -348,6 +357,7 @@ export default function ProyectoDetalle({
             {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
             Descargar R-04
           </button>
+          </>)}
         </div>
       </div>
 
@@ -391,7 +401,7 @@ export default function ProyectoDetalle({
               <MapPin className="w-4 h-4" />
               <span className="text-xs font-semibold uppercase tracking-wide">Ubicación</span>
             </div>
-            {!editUbic && (
+            {!editUbic && ve('ventas') && (
               <button
                 onClick={() => { setUbicDraft(ubicacion); setEditUbic(true) }}
                 title="Editar la dirección exacta de la obra"
@@ -444,7 +454,7 @@ export default function ProyectoDetalle({
 
       {/* Cierre de la venta: contrato → firma → orden de producción. Aparece
           cuando el presupuesto ya salió: antes de eso no hay nada que cerrar. */}
-      {estado !== 'borrador' && (
+      {estado !== 'borrador' && ve('ventas') && (
         <CierreVenta
           proyectoId={proyecto.id}
           estado={estado}
@@ -457,7 +467,7 @@ export default function ProyectoDetalle({
 
       {/* Circuito de producción: del despiece a la entrega en obra. Aparece
           con la orden emitida, que es lo que lo habilita. */}
-      {initialOrden && (
+      {initialOrden && ve('produccion') && (
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-6">
           <div className="flex items-center gap-2 text-slate-400 mb-4">
             <Factory className="w-4 h-4" />
@@ -470,7 +480,7 @@ export default function ProyectoDetalle({
       )}
 
       {/* Documentación adjunta por el cliente */}
-      {documentos.length > 0 && (
+      {documentos.length > 0 && ve('proyectos') && (
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-6">
           <div className="flex items-center gap-2 text-slate-400 mb-3">
             <Paperclip className="w-4 h-4" />
@@ -495,7 +505,9 @@ export default function ProyectoDetalle({
       )}
 
       {/* Tabs */}
+      {(ve('ventas') || ve('calculo')) && (
       <div className="flex gap-1 bg-slate-100 p-1 rounded-xl mb-6 w-fit">
+        {ve('ventas') && (<>
         <button
           onClick={() => setTab('base0')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
@@ -514,10 +526,12 @@ export default function ProyectoDetalle({
           <FileText className="w-4 h-4" />
           Presupuesto Cliente
         </button>
+        </>)}
         {/* El cálculo vive acá, en el presupuesto, y no dentro de la orden de
             producción como estaba antes. El peso del acero ES el precio: quien
             cotiza tiene que poder verlo antes de cerrar la venta, no después
             de firmar el contrato. La firma del ingeniero sigue siendo suya. */}
+        {ve('calculo') && (
         <button
           onClick={() => setTab('estructura')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
@@ -527,10 +541,12 @@ export default function ProyectoDetalle({
           <Ruler className="w-4 h-4" />
           Estructura
         </button>
+        )}
       </div>
+      )}
 
       {/* TAB: ESTRUCTURA */}
-      {tab === 'estructura' && (
+      {tab === 'estructura' && ve('calculo') && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
           {/* onCambio no hace nada acá: en la orden de producción sirve para
               recargar la lista de materiales, y en el presupuesto no hay
@@ -540,7 +556,7 @@ export default function ProyectoDetalle({
       )}
 
       {/* TAB: BASE 0 (INTERNO) */}
-      {tab === 'base0' && (
+      {tab === 'base0' && ve('ventas') && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <div>
@@ -747,7 +763,7 @@ export default function ProyectoDetalle({
       )}
 
       {/* TAB: PRESUPUESTO CLIENTE */}
-      {tab === 'cliente' && (
+      {tab === 'cliente' && ve('ventas') && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <div>
