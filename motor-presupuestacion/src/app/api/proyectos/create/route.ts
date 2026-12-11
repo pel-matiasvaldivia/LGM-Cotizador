@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { vincularCliente } from '@/lib/crm'
 import { db } from '@/db'
 import { datosTecnicos, proyectos } from '@/db/schema'
 import { requireUser, exigirVista } from '@/lib/auth'
@@ -43,6 +44,9 @@ export const POST = withErrorHandling(async (req: Request) => {
       estado: 'borrador',
       observaciones: variables.observaciones || null,
     }).returning()
+
+    // CRM: el proyecto queda en la ficha de su cliente (nueva o existente).
+    await vincularCliente(tx, p, user.rol === 'cliente' ? null : user.id)
 
     await tx.insert(datosTecnicos).values({
       proyectoId: p.id,

@@ -19,6 +19,8 @@ export function itemToRow(i: PresupuestoItem & { rubro?: { nombre: string } | nu
     precio_unitario_usd: i.precioUnitarioUsd,
     costo_material_usd: i.costoMaterialUsd,
     costo_mo_usd: i.costoMoUsd,
+    hh_fab: i.hhFab,
+    hh_montaje: i.hhMontaje,
     incidencia: i.incidencia,
     costo_total_ars: i.costoTotalArs,
     costo_total_usd: i.costoTotalUsd,
@@ -36,6 +38,10 @@ export function itemToRow(i: PresupuestoItem & { rubro?: { nombre: string } | nu
 export function proyectoToRow(p: Proyecto) {
   return {
     id: p.id,
+    cliente_id: p.clienteId,
+    responsable_id: p.responsableId,
+    perdido_at: p.perdidoAt?.toISOString() ?? null,
+    motivo_perdida: p.motivoPerdida,
     codigo: p.codigo,
     cliente: p.cliente,
     razon_social: p.razonSocial,

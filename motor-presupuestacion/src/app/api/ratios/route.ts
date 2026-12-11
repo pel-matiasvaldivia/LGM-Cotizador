@@ -7,6 +7,7 @@ import { isUuid, withErrorHandling } from '@/lib/api-helpers'
 import { getParametros } from '@/lib/parametros'
 import { requireTenant } from '@/lib/tenant'
 import { requireRatio, requireRubro } from '@/lib/scope'
+import { cantidadDeLineas } from '@/lib/analisis-servicio'
 
 // Subconsulta: subrubros del catálogo de una empresa (ratio → subrubro → rubro).
 function subrubrosDeTenant(tenantId: string) {
@@ -31,6 +32,7 @@ export const GET = withErrorHandling(async () => {
     }),
     getParametros(tenant.id),
   ])
+  const lineasPorRatio = await cantidadDeLineas(ratios.map((r) => r.id))
 
   type SubrubroRow = {
     ratioId: string
@@ -41,7 +43,13 @@ export const GET = withErrorHandling(async () => {
     ratioCantidad: number
     materialUsd: number
     moUsd: number
+    moFabUsd: number
+    moMontajeUsd: number
     totalUsd: number
+    hhFab: number
+    hhMontaje: number
+    /** Líneas del análisis de precios; 0 = costo cargado a mano. */
+    lineasAnalisis: number
     vigente: boolean
   }
   type RubroGrupo = {
@@ -77,7 +85,12 @@ export const GET = withErrorHandling(async () => {
       ratioCantidad: Number(r.ratioCantidad || 0),
       materialUsd: material,
       moUsd: mo,
+      moFabUsd: Number(r.precioMoFabUsd || 0),
+      moMontajeUsd: Number(r.precioMoMontajeUsd || 0),
       totalUsd: material + mo,
+      hhFab: Number(r.hhFabPorUnidad || 0),
+      hhMontaje: Number(r.hhMontajePorUnidad || 0),
+      lineasAnalisis: lineasPorRatio.get(r.id) ?? 0,
       vigente: r.vigente,
     })
   }
@@ -149,6 +162,14 @@ export const PATCH = withErrorHandling(async (req: Request) => {
     return NextResponse.json({ success: true })
   }
 
+  // Con análisis, el costo sale de sus líneas: no se pisa a mano.
+  if (field !== 'ratio_cantidad' && (await cantidadDeLineas([ratio.id])).get(ratio.id)) {
+    return NextResponse.json(
+      { error: 'Este subrubro tiene análisis de precios: el costo se edita desde sus materiales y tiempos' },
+      { status: 409 },
+    )
+  }
+
   // Campos numéricos del ratio.
   if (!CAMPOS_NUMERICOS.includes(field) || typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
     return NextResponse.json({ error: 'Parámetros inválidos' }, { status: 400 })
@@ -167,6 +188,9 @@ export const PATCH = withErrorHandling(async (req: Request) => {
   await db.update(ratiosCostos)
     .set({
       [columna]: value,
+      // Cargar la MO a mano borra el desglose fabricación/montaje que traía:
+      // si no, el motor seguiría usando el desglose viejo.
+      ...(columna === 'precioMoUsd' ? { precioMoFabUsd: 0, precioMoMontajeUsd: 0 } : {}),
       precioUnitarioUsd: totalUsd,
       precioUnitarioArs: totalUsd * (tipoCambio || 0),
       fechaActualizacion: new Date(),

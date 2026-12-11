@@ -23,6 +23,8 @@ function ratio(
     precioMoMontajeUsd: moMontaje,
     precioUnitarioArs: (material + mo) * 1000,
     precioUnitarioUsd: material + mo,
+    hhFabPorUnidad: 0,
+    hhMontajePorUnidad: 0,
     vigente: true,
     fechaActualizacion: new Date(),
     subrubro: {

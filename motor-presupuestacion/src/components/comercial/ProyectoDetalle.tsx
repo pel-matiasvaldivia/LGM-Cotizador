@@ -8,6 +8,7 @@ import CierreVenta, { type ContratoRow, type OrdenRow } from './CierreVenta'
 import CircuitoProduccion from '@/components/produccion/CircuitoProduccion'
 import CalculoEstructural from '@/components/produccion/CalculoEstructural'
 import type { Vista } from '@/lib/permisos'
+import SeguimientoProyecto from '@/components/crm/SeguimientoProyecto'
 
 type Tab = 'base0' | 'cliente' | 'estructura'
 
@@ -452,6 +453,18 @@ export default function ProyectoDetalle({
         </div>
       </div>
 
+      {/* CRM: vendedor, oportunidad perdida y contactos con el cliente. */}
+      {ve('ventas') && (
+        <SeguimientoProyecto
+          proyectoId={proyecto.id}
+          clienteId={proyecto.cliente_id ?? null}
+          responsableId={proyecto.responsable_id ?? null}
+          perdidoAt={proyecto.perdido_at ?? null}
+          motivoPerdida={proyecto.motivo_perdida ?? null}
+          ganado={['aprobado', 'produccion'].includes(estado)}
+        />
+      )}
+
       {/* Cierre de la venta: contrato → firma → orden de producción. Aparece
           cuando el presupuesto ya salió: antes de eso no hay nada que cerrar. */}
       {estado !== 'borrador' && ve('ventas') && (
@@ -748,6 +761,10 @@ export default function ProyectoDetalle({
                 <Kpi k="Material" v={usd(r.costoMaterialUsd)} />
                 <Kpi k="Mano de obra" v={usd(r.costoMoUsd)} />
                 {r.coefZona ? <Kpi k="Coef. de zona" v={pct(r.coefZona)} /> : null}
+                {/* Horas del análisis de precios: plazo de taller y de obra. */}
+                {r.hhFab || r.hhMontaje ? (
+                  <Kpi k="Horas hombre" v={`${Math.round(r.hhFab || 0).toLocaleString('es-AR')} fab. · ${Math.round(r.hhMontaje || 0).toLocaleString('es-AR')} mont.`} />
+                ) : null}
               </div>
             </div>
           )}
