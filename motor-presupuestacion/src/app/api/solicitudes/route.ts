@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { vincularCliente } from '@/lib/crm'
 import { db } from '@/db'
 import { datosTecnicos, documentosProyecto, proyectos } from '@/db/schema'
 import { withErrorHandling } from '@/lib/api-helpers'
@@ -71,6 +72,9 @@ export const POST = withErrorHandling(async (req: Request) => {
       estado: 'borrador',
       observaciones: body.descripcion || body.observaciones || null,
     }).returning()
+
+    // CRM: el proyecto queda en la ficha de su cliente (nueva o existente).
+    await vincularCliente(tx, p, null)
 
     await tx.insert(datosTecnicos).values({
       proyectoId: p.id,

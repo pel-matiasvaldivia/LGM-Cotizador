@@ -1,5 +1,5 @@
 import {
-  pgTable, uuid, text, boolean, integer, doublePrecision, timestamp, jsonb, uniqueIndex, index,
+  pgTable, uuid, text, boolean, integer, doublePrecision, timestamp, date, jsonb, uniqueIndex, index,
   primaryKey,
 } from 'drizzle-orm/pg-core'
 import { relations, sql } from 'drizzle-orm'
@@ -229,6 +229,46 @@ export const analisisLineas = pgTable('analisis_lineas', {
   orden: integer('orden').notNull().default(0),
 }, (t) => [index('analisis_lineas_ratio_idx').on(t.ratioId)])
 
+// ─── CRM ───────────────────────────────────────────────────────
+// El cliente como ficha propia: sus proyectos son sus oportunidades, y sus
+// actividades el historial de contactos con la próxima acción comprometida.
+export const clientes = pgTable('clientes', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  clave: text('clave').notNull(),
+  nombre: text('nombre').notNull(),
+  razonSocial: text('razon_social'),
+  cuit: text('cuit'),
+  email: text('email'),
+  telefono: text('telefono'),
+  contacto: text('contacto'),
+  domicilio: text('domicilio'),
+  localidad: text('localidad'),
+  rubro: text('rubro'),
+  origen: text('origen').notNull().default('manual'),
+  responsableId: uuid('responsable_id').references(() => usuarios.id, { onDelete: 'set null' }),
+  notas: text('notas').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('clientes_tenant_clave_idx').on(t.tenantId, t.clave)])
+
+export const TIPOS_ACTIVIDAD = ['llamada', 'email', 'whatsapp', 'reunion', 'visita', 'nota'] as const
+export type TipoActividad = (typeof TIPOS_ACTIVIDAD)[number]
+
+export const actividadesCrm = pgTable('actividades_crm', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  clienteId: uuid('cliente_id').notNull().references(() => clientes.id, { onDelete: 'cascade' }),
+  proyectoId: uuid('proyecto_id').references(() => proyectos.id, { onDelete: 'set null' }),
+  usuarioId: uuid('usuario_id').references(() => usuarios.id, { onDelete: 'set null' }),
+  tipo: text('tipo', { enum: TIPOS_ACTIVIDAD }).notNull().default('nota'),
+  descripcion: text('descripcion').notNull().default(''),
+  fecha: timestamp('fecha', { withTimezone: true }).notNull().defaultNow(),
+  proximaAccion: text('proxima_accion'),
+  proximaFecha: date('proxima_fecha', { mode: 'string' }),
+  proximaHecha: boolean('proxima_hecha').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('actividades_crm_cliente_idx').on(t.clienteId)])
+
 // ─── Proyectos ─────────────────────────────────────────────────
 
 export const proyectos = pgTable('proyectos', {
@@ -256,6 +296,12 @@ export const proyectos = pgTable('proyectos', {
     enum: ['borrador', 'enviado', 'preaprobado', 'contrato', 'aprobado', 'produccion'],
   }).notNull().default('borrador'),
   observaciones: text('observaciones'),
+  // CRM: la ficha del cliente, el vendedor a cargo y cómo terminó.
+  clienteId: uuid('cliente_id').references(() => clientes.id, { onDelete: 'set null' }),
+  responsableId: uuid('responsable_id').references(() => usuarios.id, { onDelete: 'set null' }),
+  enviadoAt: timestamp('enviado_at', { withTimezone: true }),
+  perdidoAt: timestamp('perdido_at', { withTimezone: true }),
+  motivoPerdida: text('motivo_perdida'),
   // Códigos para la exportación a Flexxus (se asignan al exportar)
   codigoProyectoFlexxus: integer('codigo_proyecto_flexxus'),
   codigoClienteFlexxus: text('codigo_cliente_flexxus'),
@@ -766,7 +812,21 @@ export const analisisLineasRelations = relations(analisisLineas, ({ one }) => ({
   categoria: one(categoriasManoObra, { fields: [analisisLineas.categoriaId], references: [categoriasManoObra.id] }),
 }))
 
+export const clientesRelations = relations(clientes, ({ many, one }) => ({
+  proyectos: many(proyectos),
+  actividades: many(actividadesCrm),
+  responsable: one(usuarios, { fields: [clientes.responsableId], references: [usuarios.id] }),
+}))
+
+export const actividadesCrmRelations = relations(actividadesCrm, ({ one }) => ({
+  cliente: one(clientes, { fields: [actividadesCrm.clienteId], references: [clientes.id] }),
+  proyecto: one(proyectos, { fields: [actividadesCrm.proyectoId], references: [proyectos.id] }),
+  usuario: one(usuarios, { fields: [actividadesCrm.usuarioId], references: [usuarios.id] }),
+}))
+
 export const proyectosRelations = relations(proyectos, ({ many, one }) => ({
+  clienteFicha: one(clientes, { fields: [proyectos.clienteId], references: [clientes.id] }),
+  responsable: one(usuarios, { fields: [proyectos.responsableId], references: [usuarios.id] }),
   datosTecnicos: many(datosTecnicos),
   items: many(presupuestoBaseItems),
   documentos: many(documentosProyecto),
@@ -874,6 +934,8 @@ export type Usuario = typeof usuarios.$inferSelect
 export type CategoriaManoObra = typeof categoriasManoObra.$inferSelect
 export type AnalisisLinea = typeof analisisLineas.$inferSelect
 export type Proyecto = typeof proyectos.$inferSelect
+export type Cliente = typeof clientes.$inferSelect
+export type ActividadCrm = typeof actividadesCrm.$inferSelect
 export type DatosTecnicosRow = typeof datosTecnicos.$inferSelect
 export type PresupuestoItem = typeof presupuestoBaseItems.$inferSelect
 export type NuevoPresupuestoItem = typeof presupuestoBaseItems.$inferInsert

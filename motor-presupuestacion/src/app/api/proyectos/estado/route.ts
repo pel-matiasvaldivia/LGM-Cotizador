@@ -57,7 +57,11 @@ export const PATCH = withErrorHandling(async (req: Request) => {
   }
 
   await db.update(proyectos)
-    .set({ estado: estado as Estado })
+    .set({
+      estado: estado as Estado,
+      // La primera vez que sale el presupuesto: mide el tiempo de respuesta.
+      ...(estado === 'enviado' && !proyecto.enviadoAt ? { enviadoAt: new Date() } : {}),
+    })
     .where(eq(proyectos.id, proyectoId))
 
   const actualizado = { ...proyecto, estado: estado as Estado }

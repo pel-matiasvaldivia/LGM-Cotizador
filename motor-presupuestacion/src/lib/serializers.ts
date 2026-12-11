@@ -38,6 +38,10 @@ export function itemToRow(i: PresupuestoItem & { rubro?: { nombre: string } | nu
 export function proyectoToRow(p: Proyecto) {
   return {
     id: p.id,
+    cliente_id: p.clienteId,
+    responsable_id: p.responsableId,
+    perdido_at: p.perdidoAt?.toISOString() ?? null,
+    motivo_perdida: p.motivoPerdida,
     codigo: p.codigo,
     cliente: p.cliente,
     razon_social: p.razonSocial,
