@@ -748,6 +748,10 @@ export default function ProyectoDetalle({
                 <Kpi k="Material" v={usd(r.costoMaterialUsd)} />
                 <Kpi k="Mano de obra" v={usd(r.costoMoUsd)} />
                 {r.coefZona ? <Kpi k="Coef. de zona" v={pct(r.coefZona)} /> : null}
+                {/* Horas del análisis de precios: plazo de taller y de obra. */}
+                {r.hhFab || r.hhMontaje ? (
+                  <Kpi k="Horas hombre" v={`${Math.round(r.hhFab || 0).toLocaleString('es-AR')} fab. · ${Math.round(r.hhMontaje || 0).toLocaleString('es-AR')} mont.`} />
+                ) : null}
               </div>
             </div>
           )}

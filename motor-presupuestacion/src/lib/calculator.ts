@@ -57,6 +57,9 @@ export interface ResumenCosteo {
   totalConIvaUsd: number
   costoM2Usd: number            // subtotal / superficie
   precioM2Usd: number           // total s/IVA / superficie
+  /** Horas hombre de fabricación y de montaje que suman los ítems. */
+  hhFab: number
+  hhMontaje: number
   coefZona: number
   parametros: Parametros
 }
@@ -117,6 +120,10 @@ export function calcularItems(
       costoMoUsd,
       costoMoFabUsd: cantidad * moFab,
       costoMoMontajeUsd: cantidad * moMontajeEfectivo,
+      // Tiempos de ejecución del análisis de precios (0 si el subrubro no
+      // tiene análisis). Sin montaje no hay horas de obra.
+      hhFab: cantidad * Number(ratio.hhFabPorUnidad || 0),
+      hhMontaje: incluyeMontaje ? cantidad * Number(ratio.hhMontajePorUnidad || 0) : 0,
       incidencia: 0, // se completa abajo, con el total conocido
       costoTotalArs: costoUSD * params.tipoCambio,
       costoTotalUsd: costoUSD,
@@ -182,7 +189,7 @@ function calcularLogistica(datos: DatosTecnicos, params: Parametros, ordenInicia
 
 // Cascada: de la suma de ítems al precio final, aplicando los parámetros.
 export function calcularResumen(
-  items: Pick<ItemCalculado, 'costoMaterialUsd' | 'costoMoUsd'>[],
+  items: Array<Pick<ItemCalculado, 'costoMaterialUsd' | 'costoMoUsd'> & Partial<Pick<ItemCalculado, 'hhFab' | 'hhMontaje'>>>,
   params: Parametros,
   superficieM2: number,
   ubicacion?: string | null,
@@ -190,6 +197,9 @@ export function calcularResumen(
   const coefZona = resolverCoefZona(ubicacion, params)
   const costoMaterialUsd = items.reduce((s, i) => s + (i.costoMaterialUsd || 0), 0)
   const costoMoUsd = items.reduce((s, i) => s + (i.costoMoUsd || 0), 0)
+  // Horas hombre cotizadas (taller y obra), de los ítems que tienen análisis.
+  const hhFab = items.reduce((s, i) => s + (i.hhFab || 0), 0)
+  const hhMontaje = items.reduce((s, i) => s + (i.hhMontaje || 0), 0)
 
   const materialAjustado = costoMaterialUsd * (1 + params.desperdicios)
   const costoDirectoUsd = (materialAjustado + costoMoUsd) * (1 + coefZona)
@@ -214,6 +224,8 @@ export function calcularResumen(
     costoM2Usd: sup ? subtotalUsd / sup : 0,
     precioM2Usd: sup ? totalSinIvaUsd / sup : 0,
     coefZona,
+    hhFab,
+    hhMontaje,
     parametros: params,
   }
 }

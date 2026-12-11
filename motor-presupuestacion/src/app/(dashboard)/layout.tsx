@@ -60,10 +60,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
           )}
           {vistas.includes('ventas') && (
             <Link
-              href="/configuracion/ratios"
+              href="/configuracion/analisis-precios"
               className="hover:text-brand transition-colors text-sm uppercase font-semibold tracking-wider"
             >
-              Ratios
+              Análisis de precios
             </Link>
           )}
           {vistas.includes('ventas') && (

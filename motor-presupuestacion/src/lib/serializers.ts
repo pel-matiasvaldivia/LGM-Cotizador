@@ -19,6 +19,8 @@ export function itemToRow(i: PresupuestoItem & { rubro?: { nombre: string } | nu
     precio_unitario_usd: i.precioUnitarioUsd,
     costo_material_usd: i.costoMaterialUsd,
     costo_mo_usd: i.costoMoUsd,
+    hh_fab: i.hhFab,
+    hh_montaje: i.hhMontaje,
     incidencia: i.incidencia,
     costo_total_ars: i.costoTotalArs,
     costo_total_usd: i.costoTotalUsd,

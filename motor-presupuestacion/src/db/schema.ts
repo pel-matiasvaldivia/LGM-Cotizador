@@ -195,9 +195,39 @@ export const ratiosCostos = pgTable('ratios_costos', {
   // Total (= material + mo). Se mantiene por compatibilidad con la UI existente.
   precioUnitarioArs: doublePrecision('precio_unitario_ars').notNull().default(0),
   precioUnitarioUsd: doublePrecision('precio_unitario_usd').notNull().default(0),
+  // Tiempos de ejecución por unidad (horas hombre). Salen del análisis de
+  // precios cuando lo tiene; si no, quedan en 0.
+  hhFabPorUnidad: doublePrecision('hh_fab_por_unidad').notNull().default(0),
+  hhMontajePorUnidad: doublePrecision('hh_montaje_por_unidad').notNull().default(0),
   vigente: boolean('vigente').notNull().default(true),
   fechaActualizacion: timestamp('fecha_actualizacion', { withTimezone: true }).notNull().defaultNow(),
 })
+
+// ─── Análisis de precios ───────────────────────────────────────
+// Categorías de mano de obra con su costo hora empresa (jornal + cargas).
+export const categoriasManoObra = pgTable('categorias_mano_obra', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  nombre: text('nombre').notNull(),
+  costoHoraUsd: doublePrecision('costo_hora_usd').notNull().default(0),
+  orden: integer('orden').notNull().default(0),
+  activo: boolean('activo').notNull().default(true),
+}, (t) => [index('categorias_mano_obra_tenant_idx').on(t.tenantId)])
+
+// Los componentes de un subrubro: materiales por unidad y horas por unidad.
+export const analisisLineas = pgTable('analisis_lineas', {
+  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+  ratioId: uuid('ratio_id').notNull().references(() => ratiosCostos.id, { onDelete: 'cascade' }),
+  tipo: text('tipo', { enum: ['material', 'mano_obra'] }).notNull(),
+  descripcion: text('descripcion').notNull().default(''),
+  unidad: text('unidad').notNull().default(''),
+  cantidad: doublePrecision('cantidad').notNull().default(0),
+  desperdicioPct: doublePrecision('desperdicio_pct').notNull().default(0),
+  precioUnitarioUsd: doublePrecision('precio_unitario_usd').notNull().default(0),
+  categoriaId: uuid('categoria_id').references(() => categoriasManoObra.id, { onDelete: 'set null' }),
+  etapa: text('etapa', { enum: ['fabricacion', 'montaje'] }).notNull().default('fabricacion'),
+  orden: integer('orden').notNull().default(0),
+}, (t) => [index('analisis_lineas_ratio_idx').on(t.ratioId)])
 
 // ─── Proyectos ─────────────────────────────────────────────────
 
@@ -283,6 +313,9 @@ export const presupuestoBaseItems = pgTable('presupuesto_base_items', {
   margen: doublePrecision('margen').notNull().default(0.2),
   precioVentaArs: doublePrecision('precio_venta_ars').notNull().default(0),
   precioVentaUsd: doublePrecision('precio_venta_usd').notNull().default(0),
+  // Horas hombre del ítem (cantidad × HH por unidad del análisis).
+  hhFab: doublePrecision('hh_fab').notNull().default(0),
+  hhMontaje: doublePrecision('hh_montaje').notNull().default(0),
   incluido: boolean('incluido').notNull().default(true),
   // 'base0' = generado por el motor (se reemplaza en cada recálculo);
   // 'manual' = agregado por el comercial (sobrevive al recálculo).
@@ -723,8 +756,14 @@ export const subrubrosRelations = relations(subrubros, ({ one, many }) => ({
   ratios: many(ratiosCostos),
 }))
 
-export const ratiosCostosRelations = relations(ratiosCostos, ({ one }) => ({
+export const ratiosCostosRelations = relations(ratiosCostos, ({ one, many }) => ({
   subrubro: one(subrubros, { fields: [ratiosCostos.subrubroId], references: [subrubros.id] }),
+  lineas: many(analisisLineas),
+}))
+
+export const analisisLineasRelations = relations(analisisLineas, ({ one }) => ({
+  ratio: one(ratiosCostos, { fields: [analisisLineas.ratioId], references: [ratiosCostos.id] }),
+  categoria: one(categoriasManoObra, { fields: [analisisLineas.categoriaId], references: [categoriasManoObra.id] }),
 }))
 
 export const proyectosRelations = relations(proyectos, ({ many, one }) => ({
@@ -832,6 +871,8 @@ export type NuevoTenant = typeof tenants.$inferInsert
 export type SincronizacionOdoo = typeof sincronizacionesOdoo.$inferSelect
 export type TenantDominio = typeof tenantDominios.$inferSelect
 export type Usuario = typeof usuarios.$inferSelect
+export type CategoriaManoObra = typeof categoriasManoObra.$inferSelect
+export type AnalisisLinea = typeof analisisLineas.$inferSelect
 export type Proyecto = typeof proyectos.$inferSelect
 export type DatosTecnicosRow = typeof datosTecnicos.$inferSelect
 export type PresupuestoItem = typeof presupuestoBaseItems.$inferSelect
