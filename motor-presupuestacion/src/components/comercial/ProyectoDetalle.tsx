@@ -7,6 +7,7 @@ import AgregarItemModal from './AgregarItemModal'
 import CierreVenta, { type ContratoRow, type OrdenRow } from './CierreVenta'
 import CircuitoProduccion from '@/components/produccion/CircuitoProduccion'
 import CalculoEstructural from '@/components/produccion/CalculoEstructural'
+import PanelTekla from '@/components/produccion/PanelTekla'
 import type { Vista } from '@/lib/permisos'
 import SeguimientoProyecto from '@/components/crm/SeguimientoProyecto'
 
@@ -565,6 +566,9 @@ export default function ProyectoDetalle({
               recargar la lista de materiales, y en el presupuesto no hay
               ninguna lista colgada del cálculo. El panel se recarga solo. */}
           <CalculoEstructural proyectoId={proyecto.id} onCambio={() => {}} />
+          {/* Tekla: dibujar el modelo calculado y traer el despiece real. Cargarlo
+              en la orden es de oficina técnica, que es quien firma el despiece. */}
+          <PanelTekla proyectoId={proyecto.id} puedeCargar={!!initialOrden && ve('produccion')} />
         </div>
       )}
 
